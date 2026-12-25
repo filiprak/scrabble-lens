@@ -12,8 +12,11 @@ import com.scrabblelens.app.data.Store
 import com.scrabblelens.app.game.Board
 import com.scrabblelens.app.game.Cell
 import com.scrabblelens.app.game.LetterValues
+import com.scrabblelens.app.game.Lexicon
 import com.scrabblelens.app.game.MoveAnalyzer
+import com.scrabblelens.app.game.MoveFinder
 import com.scrabblelens.app.game.MoveResult
+import com.scrabblelens.app.game.Suggestion
 import com.scrabblelens.app.game.Tile
 import com.scrabblelens.app.vision.BoardLocation
 import com.scrabblelens.app.vision.BoardLocator
@@ -28,6 +31,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -58,6 +62,12 @@ sealed interface Screen {
     data class Corners(val corners: List<Point>, val busy: Boolean = false) : Screen
     data class Check(val review: Review) : Screen
     data object Settings : Screen
+    /** Word suggestions; [results] is null until the search has run for the current rack. */
+    data class Suggest(
+        val busy: Boolean = false,
+        val results: List<Suggestion>? = null,
+        val selected: Int = 0,
+    ) : Screen
 }
 
 data class GameUiState(
@@ -67,6 +77,8 @@ data class GameUiState(
     val photo: Bitmap? = null,
     /** A game joined in the middle, waiting for the photo of its board. */
     val joining: Game? = null,
+    /** The current player's letters, forgotten when the turn ends so that nobody else sees them. */
+    val rack: List<Char> = emptyList(),
 )
 
 class GameViewModel(app: Application) : AndroidViewModel(app) {
@@ -75,6 +87,8 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     val state: StateFlow<GameUiState> = _state.asStateFlow()
 
     private val reader by lazy { BoardReader(LetterReader(app.assets.open("letters.bin"))) }
+    private val finder by lazy { MoveFinder(Lexicon(app.assets.open("words.bin"))) }
+    private var searchJob: Job? = null
     private var scanJob: Job? = null
     private var location: BoardLocation? = null
 
@@ -107,10 +121,43 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun openCamera() = show(Screen.Camera())
     fun enterByHand() = show(Screen.Check(Review(board, board, _state.value.values)))
 
+    fun openSuggestions() = show(Screen.Suggest())
+
+    fun setRack(rack: List<Char>) {
+        searchJob?.cancel()
+        _state.update { it.copy(rack = rack.take(MoveAnalyzer.RACK_SIZE), screen = Screen.Suggest()) }
+    }
+
+    fun findWords() {
+        val state = _state.value
+        show(Screen.Suggest(busy = true))
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            val found = withContext(Dispatchers.Default) {
+                finder.find(board, state.rack, state.values) { !isActive }
+            }
+            show(Screen.Suggest(results = found))
+        }
+    }
+
+    fun selectSuggestion(index: Int) = _state.update { state ->
+        val screen = state.screen as? Screen.Suggest ?: return@update state
+        state.copy(screen = screen.copy(selected = index))
+    }
+
+    /** Takes the selected suggestion to the usual check before it counts. */
+    fun playSuggestion() {
+        val screen = _state.value.screen as? Screen.Suggest ?: return
+        val move = screen.results?.getOrNull(screen.selected) ?: return
+        val next = move.placed.entries.fold(board) { b, (cell, tile) -> b.with(cell, tile) }
+        show(Screen.Check(Review(board, next, _state.value.values)))
+    }
+
     private fun show(screen: Screen) = _state.update { it.copy(screen = screen) }
 
     fun back() {
         scanJob?.cancel()
+        searchJob?.cancel()
         _state.update { it.copy(screen = Screen.Game, photo = null) }
     }
 

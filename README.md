@@ -6,14 +6,15 @@ the app compares it with the previous position, finds the new tiles, and counts 
 - Finds the board in the photo by itself (any rotation); the corners can also be placed by hand
 - Reads all 32 Polish letters and blanks on the phone, without a network connection
 - Scores the new word, the cross words, premium squares and the 50 points for 7 tiles
+- Suggests the best-scoring words for your letters and the current board, offline
 - Every reading can be checked and corrected before it counts
 - Can join a game in progress: enter the points so far, photograph the board, and go on from there
 - 1 to 4 players, move history, pass, undo; Polish and English
 - Updates itself from this repository's releases
 
 It knows the standard 15x15 board with the current Polish letter values, which can be changed in
-Settings. It doesn't check words
-against a dictionary, and it doesn't subtract the tiles left on the racks at the end of the game.
+Settings. It doesn't reject
+words missing from the dictionary, and it doesn't subtract the tiles left on the racks at the end of the game.
 
 Requires Android 10 or newer.
 
@@ -31,3 +32,10 @@ Later versions are offered in the app: raise `VERSION` and push to `main`.
 
 Have the whole grid in the frame, from above, in even light. A lamp reflected in the board or the
 tiles is the most common reason for a wrong reading.
+
+## Dictionary
+
+Suggestions use the [SJP.PL game dictionary](https://sjp.pl/sl/growy/), release 2026-12-04, under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). `tools/build_dictionary.py` drops words
+that can't be played and packs the rest into `app/src/main/assets/words.bin`. The list may differ
+from OSPS, the official Polish Scrabble dictionary.

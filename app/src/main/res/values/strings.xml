@@ -72,6 +72,20 @@
     <string name="value_of">Points for %1$s</string>
     <string name="default_value">Default: %1$d</string>
     <string name="restore_defaults">Restore defaults</string>
+    <string name="suggest_word">Suggest a word</string>
+    <string name="suggest_title">Best words</string>
+    <string name="rack_hint">Enter your letters. Tap a tile to remove it.</string>
+    <string name="find_words">Find words</string>
+    <string name="searching">Searching…</string>
+    <string name="clear">Clear</string>
+    <string name="change_letters">Change letters</string>
+    <string name="no_words">No word fits. You can pass or exchange tiles.</string>
+    <string name="suggestion_across">%1$s, across</string>
+    <string name="suggestion_down">%1$s, down</string>
+    <string name="play_word">Play %1$s · %2$d pts</string>
+    <string name="blank_key">Blank</string>
+    <string name="dictionary">Dictionary</string>
+    <string name="dictionary_credit">Word list: SJP.PL game dictionary, release 2026-12-04 (sjp.pl), licence CC BY 4.0, converted for this app. It may differ from the official OSPS list.</string>
 
     <string name="updates">Updates</string>
     <string name="version">Installed version: %1$s</string>

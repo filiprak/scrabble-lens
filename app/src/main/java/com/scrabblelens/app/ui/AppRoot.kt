@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.scrabblelens.app.R
+import com.scrabblelens.app.game.Board
 
 @Composable
 fun AppRoot() {
@@ -50,12 +51,24 @@ fun AppRoot() {
                     newVersion = (update.status as? UpdateStatus.Available)?.update?.versionName,
                     onScan = gameViewModel::openCamera,
                     onEnterByHand = gameViewModel::enterByHand,
+                    onSuggest = gameViewModel::openSuggestions,
                     onPass = gameViewModel::pass,
                     onUndo = gameViewModel::undo,
                     onNewGame = gameViewModel::endGame,
                     onSettings = gameViewModel::openSettings,
                 )
             }
+        is Screen.Suggest -> SuggestScreen(
+            board = game?.board ?: Board.EMPTY,
+            values = state.values,
+            rack = state.rack,
+            state = screen,
+            onRack = gameViewModel::setRack,
+            onFind = gameViewModel::findWords,
+            onSelect = gameViewModel::selectSuggestion,
+            onPlay = gameViewModel::playSuggestion,
+            onBack = gameViewModel::back,
+        )
         is Screen.Camera -> CameraScreen(
             busy = screen.busy,
             failed = screen.failed,

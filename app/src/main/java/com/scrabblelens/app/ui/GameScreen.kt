@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Settings
@@ -45,6 +46,7 @@ fun GameScreen(
     newVersion: String?,
     onScan: () -> Unit,
     onEnterByHand: () -> Unit,
+    onSuggest: () -> Unit,
     onPass: () -> Unit,
     onUndo: () -> Unit,
     onNewGame: () -> Unit,
@@ -91,6 +93,10 @@ fun GameScreen(
             Button(onClick = onScan, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.PhotoCamera, contentDescription = null)
                 Text(stringResource(R.string.scan_move), Modifier.padding(start = 8.dp))
+            }
+            OutlinedButton(onClick = onSuggest, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Default.Lightbulb, contentDescription = null)
+                Text(stringResource(R.string.suggest_word), Modifier.padding(start = 8.dp))
             }
             OutlinedButton(onClick = onEnterByHand, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.enter_by_hand))

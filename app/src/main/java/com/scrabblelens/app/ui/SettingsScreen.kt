@@ -66,6 +66,12 @@ fun SettingsScreen(
             } else {
                 Text(stringResource(R.string.debug_build), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+
+            Text(
+                stringResource(R.string.dictionary),
+                Modifier.padding(top = 16.dp), style = MaterialTheme.typography.titleLarge,
+            )
+            Text(stringResource(R.string.dictionary_credit), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

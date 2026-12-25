@@ -72,6 +72,20 @@
     <string name="value_of">Punkty za %1$s</string>
     <string name="default_value">Domyślnie: %1$d</string>
     <string name="restore_defaults">Przywróć domyślne</string>
+    <string name="suggest_word">Podpowiedz słowo</string>
+    <string name="suggest_title">Najlepsze słowa</string>
+    <string name="rack_hint">Wpisz swoje litery. Dotknij płytki, aby ją usunąć.</string>
+    <string name="find_words">Znajdź słowa</string>
+    <string name="searching">Szukam…</string>
+    <string name="clear">Wyczyść</string>
+    <string name="change_letters">Zmień litery</string>
+    <string name="no_words">Żadne słowo nie pasuje. Możesz spasować albo wymienić płytki.</string>
+    <string name="suggestion_across">%1$s, poziomo</string>
+    <string name="suggestion_down">%1$s, pionowo</string>
+    <string name="play_word">Zagraj %1$s · %2$d pkt</string>
+    <string name="blank_key">Blank</string>
+    <string name="dictionary">Słownik</string>
+    <string name="dictionary_credit">Lista słów: słownik do gier SJP.PL, wersja 2026-12-04 (sjp.pl), licencja CC BY 4.0, przekształcona na potrzeby aplikacji. Może się różnić od oficjalnego OSPS.</string>
 
     <string name="updates">Aktualizacje</string>
     <string name="version">Zainstalowana wersja: %1$s</string>
