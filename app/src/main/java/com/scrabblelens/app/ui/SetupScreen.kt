@@ -99,7 +99,7 @@ fun SetupScreen(
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                         trailingIcon = if (names.size > 1) {
                             {
-                                IconButton(onClick = { 
+                                IconButton(onClick = {
                                     names = names.filterIndexed { k, _ -> k != i }
                                     points = points.filterIndexed { k, _ -> k != i }
                                     next = (if (next > i) next - 1 else next).coerceAtMost(names.size - 1)
