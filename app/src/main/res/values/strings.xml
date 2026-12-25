@@ -1,0 +1,79 @@
+<resources>
+    <string name="app_name">Scrabble Lens</string>
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="settings">Settings</string>
+
+    <string name="setup_title">New game</string>
+    <string name="setup_hint">Players, in playing order</string>
+    <string name="player_n">Player %1$d</string>
+    <string name="add_player">Add player</string>
+    <string name="remove_player">Remove player</string>
+    <string name="start_game">Start game</string>
+
+    <string name="now_playing">Now: %1$s</string>
+    <string name="scan_move">Scan the move</string>
+    <string name="enter_by_hand">Enter by hand</string>
+    <string name="pass_turn">Pass</string>
+    <string name="undo">Undo</string>
+    <string name="new_game">New game</string>
+    <string name="new_game_question">Start a new game? The current one will be deleted.</string>
+    <string name="history">Moves</string>
+    <string name="passed">passed</string>
+    <string name="update_banner">Version %1$s is available</string>
+
+    <string name="camera_hint">Fit the whole board in the frame, from above</string>
+    <string name="take_photo">Take photo</string>
+    <string name="pick_photo">Choose a photo</string>
+    <string name="camera_denied">Camera access is off. You can choose a photo instead, or allow the camera.</string>
+    <string name="allow_camera">Allow camera</string>
+    <string name="reading_board">Reading the board…</string>
+    <string name="photo_failed">The photo couldn\'t be opened. Try again.</string>
+
+    <string name="corners_title">Mark the board</string>
+    <string name="corners_hint">Drag the dots to the corners of the grid (the outer corners of A1, A15, O15 and O1).</string>
+    <string name="corners_done">Read the board</string>
+
+    <string name="review_title">Check the move</string>
+    <string name="review_hint">Tap a square to correct it.</string>
+    <string name="confirm_points">Confirm · %1$d pts</string>
+    <string name="scan_again">Scan again</string>
+    <string name="fix_grid">Fix the grid</string>
+    <string name="total_points">%1$d points</string>
+    <string name="bingo">All 7 tiles</string>
+    <string name="uncertain">Not sure about: %1$s. Please check.</string>
+    <string name="blanks_pending">Tap the blank and choose its letter: %1$s</string>
+    <string name="missing">Not visible in the photo, kept from the last move: %1$s</string>
+    <string name="different">Looks different than before: %1$s. If the earlier move was wrong, undo it.</string>
+    <string name="problem_none">No new tiles found.</string>
+    <string name="problem_changed">Earlier tiles changed: %1$s</string>
+    <string name="problem_too_many">More than 7 new tiles.</string>
+    <string name="problem_line">New tiles must be in one line: %1$s</string>
+    <string name="problem_gap">There is a gap between the new tiles.</string>
+    <string name="problem_center">The first word must cover the center square, H8.</string>
+    <string name="problem_short">The first word needs at least two letters.</string>
+    <string name="problem_connect">The new word doesn\'t touch any earlier word.</string>
+
+    <string name="square">Square %1$s</string>
+    <string name="blank_tile">It\'s a blank (0 points)</string>
+    <string name="remove_tile">Remove tile</string>
+
+    <string name="updates">Updates</string>
+    <string name="version">Installed version: %1$s</string>
+    <string name="check_updates">Check for updates</string>
+    <string name="checking">Checking…</string>
+    <string name="up_to_date">You have the newest version.</string>
+    <string name="download_update">Download %1$s</string>
+    <string name="downloading">Downloading… %1$d%%</string>
+    <string name="install_update">Install %1$s</string>
+    <string name="allow_installs">Allow this app to install updates, then come back and tap Install.</string>
+    <string name="no_build">No published version yet.</string>
+    <string name="no_access">GitHub gave no access. The repository is private: add a token that can read it.</string>
+    <string name="update_failed">Update failed: %1$s</string>
+    <string name="debug_build">This is a test build. In-app updates work in the release version.</string>
+    <string name="github_token">GitHub token</string>
+    <string name="github_token_hint">Needed while the repository is private. Create a fine-grained token for scrabble-lens only, with read-only Contents access. It stays on this phone.</string>
+    <string name="save">Save</string>
+    <string name="saved">Saved</string>
+    <string name="board_description">Scrabble board</string>
+</resources>

@@ -1,0 +1,150 @@
+package com.scrabblelens.app.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.scrabblelens.app.R
+import com.scrabblelens.app.data.Game
+import com.scrabblelens.app.game.Board
+
+@Composable
+fun GameScreen(
+    game: Game,
+    newVersion: String?,
+    onScan: () -> Unit,
+    onEnterByHand: () -> Unit,
+    onPass: () -> Unit,
+    onUndo: () -> Unit,
+    onNewGame: () -> Unit,
+    onSettings: () -> Unit,
+) {
+    var askNewGame by rememberSaveable { mutableStateOf(false) }
+    if (askNewGame) {
+        AlertDialog(
+            onDismissRequest = { askNewGame = false },
+            text = { Text(stringResource(R.string.new_game_question)) },
+            confirmButton = {
+                TextButton(onClick = { askNewGame = false; onNewGame() }) { Text(stringResource(R.string.new_game)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { askNewGame = false }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
+    Scaffold(topBar = {
+        TopBar(stringResource(R.string.now_playing, game.players[game.currentPlayer])) {
+            IconButton(onClick = { askNewGame = true }) {
+                Icon(Icons.Default.RestartAlt, stringResource(R.string.new_game))
+            }
+            IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, stringResource(R.string.settings)) }
+        }
+    }) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
+                .padding(horizontal = 12.dp).padding(bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (newVersion != null) {
+                Card(onClick = onSettings, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.update_banner, newVersion), Modifier.padding(12.dp))
+                }
+            }
+            Scores(game)
+            val before = game.turns.getOrNull(game.turns.size - 2)?.board ?: Board.EMPTY
+            BoardView(
+                board = game.board,
+                highlighted = game.board.tiles.keys - before.tiles.keys,
+                labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(onClick = onScan, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Default.PhotoCamera, contentDescription = null)
+                Text(stringResource(R.string.scan_move), Modifier.padding(start = 8.dp))
+            }
+            OutlinedButton(onClick = onEnterByHand, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.enter_by_hand))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onPass, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.pass_turn))
+                }
+                OutlinedButton(onClick = onUndo, enabled = game.turns.isNotEmpty(), modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.undo))
+                }
+            }
+            History(game)
+        }
+    }
+}
+
+@Composable
+private fun Scores(game: Game) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        game.players.forEachIndexed { i, name ->
+            val current = i == game.currentPlayer
+            Card(
+                modifier = Modifier.weight(1f),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (current) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = if (current) MaterialTheme.colorScheme.onPrimary
+                    else MaterialTheme.colorScheme.onSurface,
+                ),
+            ) {
+                Column(Modifier.fillMaxWidth().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelLarge)
+                    Text("${game.score(i)}", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun History(game: Game) {
+    if (game.turns.isEmpty()) return
+    Text(stringResource(R.string.history), style = MaterialTheme.typography.titleMedium)
+    game.turns.withIndex().reversed().forEach { (i, turn) ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                game.players[i % game.players.size], Modifier.weight(1f), maxLines = 1,
+                overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                if (turn.words.isEmpty()) stringResource(R.string.passed) else turn.words.joinToString(", "),
+                Modifier.weight(2f),
+            )
+            Text("${turn.points}", fontWeight = FontWeight.Bold)
+        }
+    }
+}

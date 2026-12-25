@@ -1,0 +1,182 @@
+package com.scrabblelens.app.ui
+
+import android.app.Application
+import android.graphics.Bitmap
+import android.net.Uri
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.scrabblelens.app.camera.PhotoLoader
+import com.scrabblelens.app.camera.toRgbImage
+import com.scrabblelens.app.data.Game
+import com.scrabblelens.app.data.Store
+import com.scrabblelens.app.game.Board
+import com.scrabblelens.app.game.Cell
+import com.scrabblelens.app.game.MoveAnalyzer
+import com.scrabblelens.app.game.MoveResult
+import com.scrabblelens.app.game.Tile
+import com.scrabblelens.app.vision.BoardLocation
+import com.scrabblelens.app.vision.BoardLocator
+import com.scrabblelens.app.vision.BoardReader
+import com.scrabblelens.app.vision.LetterReader
+import com.scrabblelens.app.vision.Point
+import com.scrabblelens.app.vision.compareBoards
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** The move being checked before it counts. */
+data class Review(
+    val previous: Board,
+    val next: Board,
+    /** Tiles read with low confidence and not yet checked by the user. */
+    val uncertain: Set<Cell> = emptySet(),
+    /** Blanks whose letter the user still has to choose. */
+    val blanks: Set<Cell> = emptySet(),
+    val missing: Set<Cell> = emptySet(),
+    val different: Set<Cell> = emptySet(),
+) {
+    val move: MoveResult = MoveAnalyzer.analyze(previous, next)
+    val newTiles: Set<Cell> get() = next.tiles.keys - previous.tiles.keys
+    val canConfirm: Boolean get() = blanks.isEmpty() && move is MoveResult.Play
+}
+
+sealed interface Screen {
+    data object Game : Screen
+    data class Camera(val busy: Boolean = false, val failed: Boolean = false) : Screen
+    /** The user marks the grid corners, in pixels of the photo. */
+    data class Corners(val corners: List<Point>, val busy: Boolean = false) : Screen
+    data class Check(val review: Review) : Screen
+    data object Settings : Screen
+}
+
+data class GameUiState(val game: Game?, val screen: Screen = Screen.Game, val photo: Bitmap? = null)
+
+class GameViewModel(app: Application) : AndroidViewModel(app) {
+    private val store = Store(app)
+    private val _state = MutableStateFlow(GameUiState(store.game))
+    val state: StateFlow<GameUiState> = _state.asStateFlow()
+
+    private val reader by lazy { BoardReader(LetterReader(app.assets.open("letters.bin"))) }
+    private var scanJob: Job? = null
+    private var location: BoardLocation? = null
+
+    private val board: Board get() = _state.value.game?.board ?: Board.EMPTY
+
+    fun startGame(players: List<String>) = setGame(Game(players))
+    fun endGame() = setGame(null)
+    fun pass() = _state.value.game?.let { setGame(it.pass()) } ?: Unit
+    fun undo() = _state.value.game?.let { setGame(it.undo()) } ?: Unit
+
+    private fun setGame(game: Game?) {
+        store.game = game
+        _state.update { GameUiState(game) }
+    }
+
+    fun openSettings() = show(Screen.Settings)
+    fun openCamera() = show(Screen.Camera())
+    fun enterByHand() = show(Screen.Check(Review(board, board)))
+
+    private fun show(screen: Screen) = _state.update { it.copy(screen = screen) }
+
+    fun back() {
+        scanJob?.cancel()
+        _state.update { it.copy(screen = Screen.Game, photo = null) }
+    }
+
+    /** The camera could not save a picture. */
+    fun photoFailed() = show(Screen.Camera(failed = true))
+    fun photoStarted() = show(Screen.Camera(busy = true))
+
+    fun scan(uri: Uri) {
+        scanJob?.cancel()
+        show(Screen.Camera(busy = true))
+        scanJob = viewModelScope.launch {
+            try {
+                val photo = withContext(Dispatchers.IO) { PhotoLoader.load(getApplication(), uri) }
+                _state.update { it.copy(photo = photo) }
+                val found = withContext(Dispatchers.Default) { BoardLocator.locate(photo.toRgbImage()) }
+                location = found
+                if (found == null || found.confidence < BoardLocator.MIN_CONFIDENCE) {
+                    show(Screen.Corners(defaultCorners(photo)))
+                } else {
+                    read(photo, found)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                photoFailed()
+            }
+        }
+    }
+
+    private suspend fun read(photo: Bitmap, location: BoardLocation) {
+        val previous = board
+        val result = withContext(Dispatchers.Default) {
+            compareBoards(previous, reader.read(photo.toRgbImage(), location, previous))
+        }
+        show(Screen.Check(Review(
+            previous = previous,
+            next = result.next,
+            uncertain = result.added.filterValues { it.letter != null && it.confidence < SURE }.keys,
+            blanks = result.blanks,
+            missing = result.missing,
+            different = result.different.keys,
+        )))
+    }
+
+    fun fixGrid() {
+        val photo = _state.value.photo ?: return
+        show(Screen.Corners(location?.corners ?: defaultCorners(photo)))
+    }
+
+    fun moveCorner(index: Int, to: Point) = _state.update { state ->
+        val screen = state.screen as? Screen.Corners ?: return@update state
+        state.copy(screen = screen.copy(corners = screen.corners.mapIndexed { i, p -> if (i == index) to else p }))
+    }
+
+    fun readWithCorners() {
+        val photo = _state.value.photo ?: return
+        val screen = _state.value.screen as? Screen.Corners ?: return
+        show(screen.copy(busy = true))
+        scanJob?.cancel()
+        scanJob = viewModelScope.launch {
+            val found = withContext(Dispatchers.Default) { BoardLocator.refine(photo.toRgbImage(), screen.corners) }
+            if (found == null) show(screen) else { location = found; read(photo, found) }
+        }
+    }
+
+    private fun defaultCorners(photo: Bitmap): List<Point> {
+        val side = minOf(photo.width, photo.height) * 0.7
+        val x = (photo.width - side) / 2
+        val y = (photo.height - side) / 2
+        return listOf(Point(x, y), Point(x + side, y), Point(x + side, y + side), Point(x, y + side))
+    }
+
+    /** Corrects one new square; null removes the tile. Confirmed tiles stay as they are. */
+    fun setTile(cell: Cell, tile: Tile?) = _state.update { state ->
+        val review = (state.screen as? Screen.Check)?.review ?: return@update state
+        if (review.previous[cell] != null) return@update state
+        state.copy(screen = Screen.Check(review.copy(
+            next = review.next.with(cell, tile),
+            uncertain = review.uncertain - cell,
+            blanks = review.blanks - cell,
+        )))
+    }
+
+    fun confirm() {
+        val review = (_state.value.screen as? Screen.Check)?.review ?: return
+        val move = review.move as? MoveResult.Play ?: return
+        if (!review.canConfirm) return
+        _state.value.game?.let { setGame(it.play(review.next, move)) }
+    }
+
+    private companion object {
+        const val SURE = 0.85
+    }
+}

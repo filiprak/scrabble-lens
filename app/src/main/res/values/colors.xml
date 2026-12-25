@@ -1,0 +1,5 @@
+<resources>
+    <!-- Mirrors ui/Theme.kt; used only by XML resources (window, launcher icon) -->
+    <color name="background">#FF12201F</color>
+    <color name="icon_background">#FF1F5E5C</color>
+</resources>

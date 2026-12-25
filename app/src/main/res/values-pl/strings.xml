@@ -1,0 +1,79 @@
+<resources>
+    <string name="app_name">Scrabble Lens</string>
+    <string name="back">Wstecz</string>
+    <string name="cancel">Anuluj</string>
+    <string name="settings">Ustawienia</string>
+
+    <string name="setup_title">Nowa gra</string>
+    <string name="setup_hint">Gracze w kolejności gry</string>
+    <string name="player_n">Gracz %1$d</string>
+    <string name="add_player">Dodaj gracza</string>
+    <string name="remove_player">Usuń gracza</string>
+    <string name="start_game">Rozpocznij grę</string>
+
+    <string name="now_playing">Teraz: %1$s</string>
+    <string name="scan_move">Skanuj ruch</string>
+    <string name="enter_by_hand">Wpisz ręcznie</string>
+    <string name="pass_turn">Pas</string>
+    <string name="undo">Cofnij</string>
+    <string name="new_game">Nowa gra</string>
+    <string name="new_game_question">Rozpocząć nową grę? Obecna zostanie usunięta.</string>
+    <string name="history">Ruchy</string>
+    <string name="passed">pas</string>
+    <string name="update_banner">Dostępna jest wersja %1$s</string>
+
+    <string name="camera_hint">Zmieść całą planszę w kadrze, zdjęcie z góry</string>
+    <string name="take_photo">Zrób zdjęcie</string>
+    <string name="pick_photo">Wybierz zdjęcie</string>
+    <string name="camera_denied">Brak dostępu do aparatu. Możesz wybrać zdjęcie albo włączyć dostęp.</string>
+    <string name="allow_camera">Zezwól na aparat</string>
+    <string name="reading_board">Odczytuję planszę…</string>
+    <string name="photo_failed">Nie udało się otworzyć zdjęcia. Spróbuj ponownie.</string>
+
+    <string name="corners_title">Zaznacz planszę</string>
+    <string name="corners_hint">Przeciągnij punkty na rogi siatki (zewnętrzne rogi pól A1, A15, O15 i O1).</string>
+    <string name="corners_done">Odczytaj planszę</string>
+
+    <string name="review_title">Sprawdź ruch</string>
+    <string name="review_hint">Dotknij pola, aby je poprawić.</string>
+    <string name="confirm_points">Zatwierdź · %1$d pkt</string>
+    <string name="scan_again">Skanuj ponownie</string>
+    <string name="fix_grid">Popraw siatkę</string>
+    <string name="total_points">Punkty: %1$d</string>
+    <string name="bingo">Wszystkie 7 płytek</string>
+    <string name="uncertain">Niepewny odczyt: %1$s. Sprawdź te pola.</string>
+    <string name="blanks_pending">Dotknij blanka i wybierz jego literę: %1$s</string>
+    <string name="missing">Niewidoczne na zdjęciu, zachowane z poprzedniego ruchu: %1$s</string>
+    <string name="different">Wygląda inaczej niż wcześniej: %1$s. Jeśli poprzedni ruch był błędny, cofnij go.</string>
+    <string name="problem_none">Nie znaleziono nowych płytek.</string>
+    <string name="problem_changed">Zmieniły się wcześniejsze płytki: %1$s</string>
+    <string name="problem_too_many">Więcej niż 7 nowych płytek.</string>
+    <string name="problem_line">Nowe płytki muszą leżeć w jednej linii: %1$s</string>
+    <string name="problem_gap">Między nowymi płytkami jest przerwa.</string>
+    <string name="problem_center">Pierwsze słowo musi przejść przez środek planszy, pole H8.</string>
+    <string name="problem_short">Pierwsze słowo musi mieć co najmniej dwie litery.</string>
+    <string name="problem_connect">Nowe słowo nie styka się z żadnym wcześniejszym.</string>
+
+    <string name="square">Pole %1$s</string>
+    <string name="blank_tile">To blank (0 punktów)</string>
+    <string name="remove_tile">Usuń płytkę</string>
+
+    <string name="updates">Aktualizacje</string>
+    <string name="version">Zainstalowana wersja: %1$s</string>
+    <string name="check_updates">Sprawdź aktualizacje</string>
+    <string name="checking">Sprawdzam…</string>
+    <string name="up_to_date">Masz najnowszą wersję.</string>
+    <string name="download_update">Pobierz %1$s</string>
+    <string name="downloading">Pobieranie… %1$d%%</string>
+    <string name="install_update">Zainstaluj %1$s</string>
+    <string name="allow_installs">Zezwól aplikacji na instalowanie aktualizacji, wróć tutaj i dotknij Zainstaluj.</string>
+    <string name="no_build">Nie ma jeszcze opublikowanej wersji.</string>
+    <string name="no_access">GitHub odmówił dostępu. Repozytorium jest prywatne: dodaj token z prawem odczytu.</string>
+    <string name="update_failed">Aktualizacja nie powiodła się: %1$s</string>
+    <string name="debug_build">To wersja testowa. Aktualizacje działają w wersji wydanej.</string>
+    <string name="github_token">Token GitHub</string>
+    <string name="github_token_hint">Potrzebny, dopóki repozytorium jest prywatne. Utwórz token typu fine-grained tylko dla scrabble-lens, z prawem odczytu Contents. Zostaje na tym telefonie.</string>
+    <string name="save">Zapisz</string>
+    <string name="saved">Zapisano</string>
+    <string name="board_description">Plansza Scrabble</string>
+</resources>

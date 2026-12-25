@@ -1,0 +1,96 @@
+package com.scrabblelens.app.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.scrabblelens.app.R
+
+@Composable
+fun AppRoot() {
+    val gameViewModel: GameViewModel = viewModel()
+    val updateViewModel: UpdateViewModel = viewModel()
+    val state by gameViewModel.state.collectAsStateWithLifecycle()
+    val update by updateViewModel.state.collectAsStateWithLifecycle()
+
+    BackHandler(enabled = state.screen != Screen.Game, onBack = gameViewModel::back)
+    val game = state.game
+    when (val screen = state.screen) {
+        Screen.Settings -> SettingsScreen(
+            state = update,
+            onBack = gameViewModel::back,
+            onCheck = { updateViewModel.check() },
+            onDownload = updateViewModel::download,
+            onInstall = updateViewModel::install,
+            onSaveToken = updateViewModel::saveToken,
+        )
+        Screen.Game ->
+            if (game == null) {
+                SetupScreen(onStart = gameViewModel::startGame, onSettings = gameViewModel::openSettings)
+            } else {
+                GameScreen(
+                    game = game,
+                    newVersion = (update.status as? UpdateStatus.Available)?.update?.versionName,
+                    onScan = gameViewModel::openCamera,
+                    onEnterByHand = gameViewModel::enterByHand,
+                    onPass = gameViewModel::pass,
+                    onUndo = gameViewModel::undo,
+                    onNewGame = gameViewModel::endGame,
+                    onSettings = gameViewModel::openSettings,
+                )
+            }
+        is Screen.Camera -> CameraScreen(
+            busy = screen.busy,
+            failed = screen.failed,
+            onStarted = gameViewModel::photoStarted,
+            onFailed = gameViewModel::photoFailed,
+            onPhoto = gameViewModel::scan,
+            onBack = gameViewModel::back,
+        )
+        is Screen.Corners -> state.photo?.let { photo ->
+            CornersScreen(
+                photo = photo,
+                corners = screen.corners,
+                busy = screen.busy,
+                onMove = gameViewModel::moveCorner,
+                onDone = gameViewModel::readWithCorners,
+                onBack = gameViewModel::back,
+            )
+        }
+        is Screen.Check -> ReviewScreen(
+            review = screen.review,
+            hasPhoto = state.photo != null,
+            onSetTile = gameViewModel::setTile,
+            onConfirm = gameViewModel::confirm,
+            onScanAgain = gameViewModel::openCamera,
+            onFixGrid = gameViewModel::fixGrid,
+            onBack = gameViewModel::back,
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
+    TopAppBar(
+        title = { Text(title) },
+        navigationIcon = {
+            if (onBack != null) {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                }
+            }
+        },
+        actions = actions,
+    )
+}

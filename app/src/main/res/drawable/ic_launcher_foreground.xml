@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M30,42V34a4,4 0,0 1,4 -4h8M66,30h8a4,4 0,0 1,4 4v8M78,66v8a4,4 0,0 1,-4 4h-8M42,78h-8a4,4 0,0 1,-4 -4v-8"
+        android:strokeWidth="4"
+        android:strokeColor="#FFF6C453"
+        android:strokeLineCap="round" />
+    <!-- The tile, with an L cut out of it so that it also works as a themed icon -->
+    <path
+        android:fillColor="#FFF7EFE2"
+        android:fillType="evenOdd"
+        android:pathData="M42,38h24a4,4 0,0 1,4 4v24a4,4 0,0 1,-4 4H42a4,4 0,0 1,-4 -4V42a4,4 0,0 1,4 -4zM47,44V63H61V58.5H52V44z" />
+</vector>
