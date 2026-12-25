@@ -58,6 +58,13 @@ class SamplePhotosTest {
     }
 
     @Test
+    fun cutOffBoardIsNotTrusted() {
+        val full = photo("board-empty.jpg")
+        val top = RgbImage(full.width, 1100, full.pixels.copyOf(full.width * 1100))
+        assertTrue((BoardLocator.locate(top)?.confidence ?: 0.0) < BoardLocator.MIN_CONFIDENCE)
+    }
+
+    @Test
     fun boardMayBeTurned() {
         var image = photo("board-bajki.jpg")
         repeat(3) {

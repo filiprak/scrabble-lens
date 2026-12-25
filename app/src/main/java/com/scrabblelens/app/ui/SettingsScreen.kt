@@ -7,24 +7,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.scrabblelens.app.BuildConfig
 import com.scrabblelens.app.R
@@ -57,15 +52,9 @@ fun SettingsScreen(
             )
             Text(stringResource(R.string.github_token_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
             // Not saveable: the token must not end up in the saved instance state
-            var token by remember { mutableStateOf(state.token) }
-            OutlinedTextField(
-                value = token,
-                onValueChange = { token = it },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                modifier = Modifier.fillMaxWidth(),
-            )
+            val field = remember { TextFieldState(state.token) }
+            val token = field.text.toString()
+            OutlinedSecureTextField(state = field, modifier = Modifier.fillMaxWidth())
             val saved = token.trim() == state.token
             OutlinedButton(onClick = { onSaveToken(token) }, enabled = !saved) {
                 Text(stringResource(if (saved && token.isNotEmpty()) R.string.saved else R.string.save))

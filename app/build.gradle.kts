@@ -71,6 +71,7 @@ android {
         targetSdk = 37
         versionCode = appVersionCode
         versionName = appVersion
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
@@ -98,6 +99,9 @@ android {
             signingConfig = signingConfigs.getByName(if (releaseKey != null) "release" else "debug")
         }
     }
+
+    // The sample photos are also the UI test's camera
+    sourceSets.getByName("androidTest").assets.directories.add("src/test/resources")
 
     buildFeatures {
         compose = true
@@ -129,4 +133,10 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.json) // org.json is only a stub in unit tests
+
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.rules)
+    debugImplementation(libs.compose.ui.test.manifest)
 }

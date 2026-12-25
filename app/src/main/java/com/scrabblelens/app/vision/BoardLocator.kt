@@ -22,8 +22,8 @@ object BoardLocator {
     private const val WORK_SIDE = 1000
     private const val N = Board.SIZE
 
-    /** Below this the grid is a guess, and the user should place the corners. */
-    const val MIN_CONFIDENCE = 0.55
+    /** Full boards with 98 tiles get about 0.6. Below this the grid is a guess, and the user should place the corners. */
+    const val MIN_CONFIDENCE = 0.48
 
     // The teal area around the grid, in squares
     private const val LEFT = -1.04
@@ -80,9 +80,14 @@ object BoardLocator {
             lines = fit.second
         }
         val colors = colorScore(classes, work.width, work.height, grid)
+        val margin = work.width * 0.01
+        val whole = GRID_CORNERS.map { grid.map(it.x, it.y) }.all {
+            it.x > -margin && it.y > -margin && it.x < work.width + margin && it.y < work.height + margin
+        }
         return BoardLocation(
             grid.scaled(image.width.toDouble() / work.width),
-            confidence = (colors + lines) / 2,
+            // A grid that is partly outside the photo can't be read
+            confidence = (colors + lines) / 2 * if (whole) 1.0 else 0.5,
         )
     }
 
