@@ -5,12 +5,12 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class AppUpdaterTest {
-    private val url = "https://api.github.com/repos/filiprak/scrabble-lens/releases/assets/2"
+    private val url = "https://github.com/filiprak/scrabble-lens/releases/download/latest/scrabble-lens.apk"
 
     private fun release(name: String, asset: String = "scrabble-lens.apk") = """
         {"tag_name": "latest", "name": "$name",
-         "assets": [{"name": "other.txt", "size": 1, "url": "https://example.com/1"},
-                    {"name": "$asset", "size": 6206461, "url": "$url"}]}
+         "assets": [{"name": "other.txt", "size": 1, "browser_download_url": "https://example.com/1"},
+                    {"name": "$asset", "size": 6206461, "browser_download_url": "$url"}]}
     """
 
     @Test

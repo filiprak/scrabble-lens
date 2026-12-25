@@ -15,11 +15,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
 
-/** A build published on GitHub. [apkUrl] is the API address, which also works for a private repo. */
+/** A build published on GitHub. */
 data class AppUpdate(val versionName: String, val versionCode: Int, val apkUrl: String, val sizeBytes: Long)
-
-/** GitHub hides a private repository unless the request carries a token that can read it. */
-class NoAccessException : IOException("GitHub: no access to the repository")
 
 /**
  * Self-update from the rolling "latest" GitHub release that CI publishes (see
@@ -33,18 +30,16 @@ object AppUpdater {
 
     private val client by lazy { OkHttpClient() }
 
-    /** OkHttp drops the token when GitHub redirects the download to another host. */
-    private fun request(url: String, accept: String, token: String): Request = Request.Builder()
+    private fun request(url: String, accept: String): Request = Request.Builder()
         .url(url)
         .header("Accept", accept)
         .header("User-Agent", "ScrabbleLens/${BuildConfig.VERSION_NAME}")
-        .apply { if (token.isNotBlank()) header("Authorization", "Bearer $token") }
         .build()
 
-    /** The newest published build, or null if the release has no usable APK. */
-    suspend fun latest(token: String): AppUpdate? = withContext(Dispatchers.IO) {
-        client.newCall(request(RELEASE_API, "application/vnd.github+json", token)).execute().use { response ->
-            if (response.code in listOf(401, 403, 404)) throw NoAccessException()
+    /** The newest published build, or null if there is no release with a usable APK. */
+    suspend fun latest(): AppUpdate? = withContext(Dispatchers.IO) {
+        client.newCall(request(RELEASE_API, "application/vnd.github+json")).execute().use { response ->
+            if (response.code == 404) return@withContext null // nothing published yet
             if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
             parseRelease(response.body.string())
         }
@@ -53,12 +48,12 @@ object AppUpdater {
     fun isNewer(update: AppUpdate): Boolean = update.versionCode > BuildConfig.VERSION_CODE
 
     /** Downloads the APK into the app cache, reporting progress in 0..1. */
-    suspend fun download(context: Context, update: AppUpdate, token: String, onProgress: (Float) -> Unit): File =
+    suspend fun download(context: Context, update: AppUpdate, onProgress: (Float) -> Unit): File =
         withContext(Dispatchers.IO) {
             val dir = File(context.cacheDir, "updates").apply { mkdirs() }
             dir.listFiles()?.forEach { it.delete() } // older downloads
             val target = File(dir, "scrabble-lens-${update.versionCode}.apk")
-            client.newCall(request(update.apkUrl, "application/octet-stream", token)).execute().use { response ->
+            client.newCall(request(update.apkUrl, "application/octet-stream")).execute().use { response ->
                 if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
                 val body = response.body
                 val total = body.contentLength().takeIf { it > 0 } ?: update.sizeBytes
@@ -105,7 +100,7 @@ object AppUpdater {
         val assets = release.optJSONArray("assets") ?: return null
         val asset = (0 until assets.length()).map(assets::getJSONObject)
             .firstOrNull { it.optString("name") == APK_NAME } ?: return null
-        val url = asset.optString("url").ifEmpty { return null }
+        val url = asset.optString("browser_download_url").ifEmpty { return null }
         return AppUpdate(versionName, versionCode, url, asset.optLong("size"))
     }
 }

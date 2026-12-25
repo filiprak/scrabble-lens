@@ -39,6 +39,7 @@ tools/   train_letters.py (makes letters.bin), setup-signing.sh
   `Latest build (1.2.3)` and the asset name `scrabble-lens.apk`.
 - Nothing is published without the signing secrets (`SCRABBLE_LENS_KEYSTORE_BASE64`,
   `_KEYSTORE_PASSWORD`, `_KEY_ALIAS`, `_KEY_PASSWORD`). Never commit keys or tokens.
-- The repo is private, so the updater sends the token from Settings and downloads through the API.
+- The repo is public: the updater reads the release without a token. Keep it that way, and keep
+  private data out of the repo (also in sample photos).
 
 Commits follow Conventional Commits, one logical change each.

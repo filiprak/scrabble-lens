@@ -22,11 +22,8 @@ Requires Android 10 or newer.
 1. Once, on a computer with a JDK and the GitHub CLI: `tools/setup-signing.sh`. It creates the
    signing key, stores it in the repository secrets and starts a build. Back up
    `~/.android-keys/scrabble-lens`.
-2. On the phone, signed in to GitHub, install `scrabble-lens.apk` from the
-   [latest release](https://github.com/filiprak/scrabble-lens/releases/tag/latest).
-3. While the repository is private, add a GitHub token in the app's Settings: a
-   [fine-grained token](https://github.com/settings/personal-access-tokens/new) for this
-   repository only, with read-only **Contents** access. A public repository needs no token.
+2. On the phone, download and install
+   [scrabble-lens.apk](https://github.com/filiprak/scrabble-lens/releases/download/latest/scrabble-lens.apk).
 
 Later versions are offered in the app: raise `VERSION` and push to `main`.
 

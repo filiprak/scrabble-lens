@@ -4,10 +4,8 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.scrabblelens.app.BuildConfig
-import com.scrabblelens.app.data.Store
 import com.scrabblelens.app.update.AppUpdate
 import com.scrabblelens.app.update.AppUpdater
-import com.scrabblelens.app.update.NoAccessException
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -22,7 +20,6 @@ sealed interface UpdateStatus {
     data object Checking : UpdateStatus
     data object UpToDate : UpdateStatus
     data object NoBuild : UpdateStatus
-    data object NoAccess : UpdateStatus
     data class Available(val update: AppUpdate) : UpdateStatus
     data class Downloading(val update: AppUpdate, val progress: Float) : UpdateStatus
     data class ReadyToInstall(val update: AppUpdate, val apk: File) : UpdateStatus
@@ -31,7 +28,6 @@ sealed interface UpdateStatus {
 
 data class UpdateUiState(
     val status: UpdateStatus = UpdateStatus.Idle,
-    val token: String = "",
     /** Shown after sending the user to allow installs from this app. */
     val needsInstallPermission: Boolean = false,
     /** Debug builds have their own package id, so a release APK would not update them. */
@@ -39,8 +35,7 @@ data class UpdateUiState(
 )
 
 class UpdateViewModel(app: Application) : AndroidViewModel(app) {
-    private val store = Store(app)
-    private val _state = MutableStateFlow(UpdateUiState(token = store.githubToken))
+    private val _state = MutableStateFlow(UpdateUiState())
     val state: StateFlow<UpdateUiState> = _state.asStateFlow()
     private var job: Job? = null
 
@@ -49,18 +44,12 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
         if (_state.value.supported) check(quiet = true)
     }
 
-    fun saveToken(token: String) {
-        store.githubToken = token.trim()
-        _state.update { it.copy(token = token.trim()) }
-        if (_state.value.supported) check()
-    }
-
     fun check(quiet: Boolean = false) {
         job?.cancel()
         if (!quiet) setStatus(UpdateStatus.Checking)
         job = viewModelScope.launch {
             val status = attempt {
-                val latest = AppUpdater.latest(_state.value.token)
+                val latest = AppUpdater.latest()
                 when {
                     latest == null -> UpdateStatus.NoBuild
                     AppUpdater.isNewer(latest) -> UpdateStatus.Available(latest)
@@ -77,7 +66,7 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
         setStatus(UpdateStatus.Downloading(update, 0f))
         job = viewModelScope.launch {
             val status = attempt {
-                val apk = AppUpdater.download(getApplication(), update, _state.value.token) {
+                val apk = AppUpdater.download(getApplication(), update) {
                     setStatus(UpdateStatus.Downloading(update, it))
                 }
                 UpdateStatus.ReadyToInstall(update, apk)
@@ -104,8 +93,6 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
         block()
     } catch (e: CancellationException) {
         throw e
-    } catch (_: NoAccessException) {
-        UpdateStatus.NoAccess
     } catch (e: Exception) {
         UpdateStatus.Failed(e.message ?: e.javaClass.simpleName)
     }

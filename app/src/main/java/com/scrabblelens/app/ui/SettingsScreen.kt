@@ -12,14 +12,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -28,7 +26,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,7 +48,6 @@ fun SettingsScreen(
     onCheck: () -> Unit,
     onDownload: () -> Unit,
     onInstall: () -> Unit,
-    onSaveToken: (String) -> Unit,
 ) {
     Scaffold(topBar = { TopBar(stringResource(R.string.settings), onBack) }) { padding ->
         Column(
@@ -69,20 +65,6 @@ fun SettingsScreen(
                 Update(state, onCheck, onDownload, onInstall)
             } else {
                 Text(stringResource(R.string.debug_build), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-
-            Text(
-                stringResource(R.string.github_token),
-                Modifier.padding(top = 16.dp), style = MaterialTheme.typography.titleLarge,
-            )
-            Text(stringResource(R.string.github_token_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            // Not saveable: the token must not end up in the saved instance state
-            val field = remember { TextFieldState(state.token) }
-            val token = field.text.toString()
-            OutlinedSecureTextField(state = field, modifier = Modifier.fillMaxWidth())
-            val saved = token.trim() == state.token
-            OutlinedButton(onClick = { onSaveToken(token) }, enabled = !saved) {
-                Text(stringResource(if (saved && token.isNotEmpty()) R.string.saved else R.string.save))
             }
         }
     }
@@ -163,7 +145,6 @@ private fun Update(state: UpdateUiState, onCheck: () -> Unit, onDownload: () -> 
         UpdateStatus.Checking -> Text(stringResource(R.string.checking))
         UpdateStatus.UpToDate -> { Text(stringResource(R.string.up_to_date)); check() }
         UpdateStatus.NoBuild -> { Text(stringResource(R.string.no_build)); check() }
-        UpdateStatus.NoAccess -> { Text(stringResource(R.string.no_access)); check() }
         is UpdateStatus.Failed -> { Text(stringResource(R.string.update_failed, status.message)); check() }
         is UpdateStatus.Available -> Button(onClick = onDownload) {
             Text(stringResource(R.string.download_update, status.update.versionName))

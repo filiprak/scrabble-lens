@@ -83,12 +83,8 @@
     <string name="install_update">Zainstaluj %1$s</string>
     <string name="allow_installs">Zezwól aplikacji na instalowanie aktualizacji, wróć tutaj i dotknij Zainstaluj.</string>
     <string name="no_build">Nie ma jeszcze opublikowanej wersji.</string>
-    <string name="no_access">GitHub odmówił dostępu. Repozytorium jest prywatne: dodaj token z prawem odczytu.</string>
     <string name="update_failed">Aktualizacja nie powiodła się: %1$s</string>
     <string name="debug_build">To wersja testowa. Aktualizacje działają w wersji wydanej.</string>
-    <string name="github_token">Token GitHub</string>
-    <string name="github_token_hint">Potrzebny, dopóki repozytorium jest prywatne. Utwórz token typu fine-grained tylko dla scrabble-lens, z prawem odczytu Contents. Zostaje na tym telefonie.</string>
     <string name="save">Zapisz</string>
-    <string name="saved">Zapisano</string>
     <string name="board_description">Plansza Scrabble</string>
 </resources>

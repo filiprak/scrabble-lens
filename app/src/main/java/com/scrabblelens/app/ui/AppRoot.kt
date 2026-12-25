@@ -34,7 +34,6 @@ fun AppRoot() {
             onCheck = { updateViewModel.check() },
             onDownload = updateViewModel::download,
             onInstall = updateViewModel::install,
-            onSaveToken = updateViewModel::saveToken,
         )
         Screen.Game ->
             if (game == null) {

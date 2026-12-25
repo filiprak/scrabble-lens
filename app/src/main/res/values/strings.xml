@@ -83,12 +83,8 @@
     <string name="install_update">Install %1$s</string>
     <string name="allow_installs">Allow this app to install updates, then come back and tap Install.</string>
     <string name="no_build">No published version yet.</string>
-    <string name="no_access">GitHub gave no access. The repository is private: add a token that can read it.</string>
     <string name="update_failed">Update failed: %1$s</string>
     <string name="debug_build">This is a test build. In-app updates work in the release version.</string>
-    <string name="github_token">GitHub token</string>
-    <string name="github_token_hint">Needed while the repository is private. Create a fine-grained token for scrabble-lens only, with read-only Contents access. It stays on this phone.</string>
     <string name="save">Save</string>
-    <string name="saved">Saved</string>
     <string name="board_description">Scrabble board</string>
 </resources>
