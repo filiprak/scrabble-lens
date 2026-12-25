@@ -1,9 +1,7 @@
 package com.scrabblelens.app.game
 
 /** A tile on the board. A [blank] stands for [letter] but is worth nothing. */
-data class Tile(val letter: Char, val blank: Boolean = false) {
-    val points: Int get() = if (blank) 0 else Letters.points(letter)
-}
+data class Tile(val letter: Char, val blank: Boolean = false)
 
 /** A square: rows A..O and columns 1..15 on the board, both counted from 0 here. */
 data class Cell(val row: Int, val col: Int) {

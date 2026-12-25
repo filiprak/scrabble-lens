@@ -13,7 +13,8 @@ Android app (Kotlin + Jetpack Compose + CameraX) that scores Polish Scrabble fro
 ## Architecture
 
 ```
-game/    rules without Android: Letters (points), Board, Premium, MoveAnalyzer (compare + score)
+game/    rules without Android: Letters (default points), LetterValues (user changes),
+         Board, Premium, MoveAnalyzer (compare + score)
 vision/  photo -> tiles without Android: BoardLocator (grid), BoardReader (tiles, rotation,
          compareBoards), LetterReader (neural network; weights in assets/letters.bin)
 data/    Game (players, turns, JSON), Store (SharedPreferences)

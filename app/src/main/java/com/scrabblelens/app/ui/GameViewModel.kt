@@ -11,6 +11,7 @@ import com.scrabblelens.app.data.Game
 import com.scrabblelens.app.data.Store
 import com.scrabblelens.app.game.Board
 import com.scrabblelens.app.game.Cell
+import com.scrabblelens.app.game.LetterValues
 import com.scrabblelens.app.game.MoveAnalyzer
 import com.scrabblelens.app.game.MoveResult
 import com.scrabblelens.app.game.Tile
@@ -34,6 +35,7 @@ import kotlinx.coroutines.withContext
 data class Review(
     val previous: Board,
     val next: Board,
+    val values: LetterValues,
     /** Tiles read with low confidence and not yet checked by the user. */
     val uncertain: Set<Cell> = emptySet(),
     /** Blanks whose letter the user still has to choose. */
@@ -43,7 +45,7 @@ data class Review(
     /** The starting position of a game joined in the middle: nothing is scored. */
     val baseline: Boolean = false,
 ) {
-    val move: MoveResult = MoveAnalyzer.analyze(previous, next)
+    val move: MoveResult = MoveAnalyzer.analyze(previous, next, values)
     val newTiles: Set<Cell> get() = next.tiles.keys - previous.tiles.keys
     val canConfirm: Boolean
         get() = blanks.isEmpty() && if (baseline) !next.isEmpty else move is MoveResult.Play
@@ -60,6 +62,7 @@ sealed interface Screen {
 
 data class GameUiState(
     val game: Game?,
+    val values: LetterValues,
     val screen: Screen = Screen.Game,
     val photo: Bitmap? = null,
     /** A game joined in the middle, waiting for the photo of its board. */
@@ -68,7 +71,7 @@ data class GameUiState(
 
 class GameViewModel(app: Application) : AndroidViewModel(app) {
     private val store = Store(app)
-    private val _state = MutableStateFlow(GameUiState(store.game))
+    private val _state = MutableStateFlow(GameUiState(store.game, store.letterValues))
     val state: StateFlow<GameUiState> = _state.asStateFlow()
 
     private val reader by lazy { BoardReader(LetterReader(app.assets.open("letters.bin"))) }
@@ -91,12 +94,18 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun setGame(game: Game?) {
         store.game = game
-        _state.update { GameUiState(game) }
+        _state.update { GameUiState(game, it.values) }
+    }
+
+    /** Counts from the next move on: points already given stay. */
+    fun setLetterValues(values: LetterValues) {
+        store.letterValues = values
+        _state.update { it.copy(values = values) }
     }
 
     fun openSettings() = show(Screen.Settings)
     fun openCamera() = show(Screen.Camera())
-    fun enterByHand() = show(Screen.Check(Review(board, board)))
+    fun enterByHand() = show(Screen.Check(Review(board, board, _state.value.values)))
 
     private fun show(screen: Screen) = _state.update { it.copy(screen = screen) }
 
@@ -139,6 +148,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         show(Screen.Check(Review(
             previous = previous,
             next = result.next,
+            values = _state.value.values,
             uncertain = result.added.filterValues { it.letter != null && it.confidence < SURE }.keys,
             blanks = result.blanks,
             missing = result.missing,

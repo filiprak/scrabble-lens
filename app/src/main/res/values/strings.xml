@@ -67,6 +67,11 @@
     <string name="square">Square %1$s</string>
     <string name="blank_tile">It\'s a blank (0 points)</string>
     <string name="remove_tile">Remove tile</string>
+    <string name="letter_values">Letter values</string>
+    <string name="letter_values_hint">Tap a letter to change its points. New values count from the next move; points already given stay.</string>
+    <string name="value_of">Points for %1$s</string>
+    <string name="default_value">Default: %1$d</string>
+    <string name="restore_defaults">Restore defaults</string>
 
     <string name="updates">Updates</string>
     <string name="version">Installed version: %1$s</string>

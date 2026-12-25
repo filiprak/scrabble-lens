@@ -36,10 +36,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.scrabblelens.app.R
 import com.scrabblelens.app.data.Game
+import com.scrabblelens.app.game.LetterValues
 
 @Composable
 fun GameScreen(
     game: Game,
+    values: LetterValues,
     newVersion: String?,
     onScan: () -> Unit,
     onEnterByHand: () -> Unit,
@@ -82,6 +84,7 @@ fun GameScreen(
             Scores(game)
             BoardView(
                 board = game.board,
+                values = values,
                 highlighted = game.board.tiles.keys - game.boardBefore.tiles.keys,
                 labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -11,7 +11,8 @@ the app compares it with the previous position, finds the new tiles, and counts 
 - 1 to 4 players, move history, pass, undo; Polish and English
 - Updates itself from this repository's releases
 
-It knows the standard 15x15 board with the current Polish letter values. It doesn't check words
+It knows the standard 15x15 board with the current Polish letter values, which can be changed in
+Settings. It doesn't check words
 against a dictionary, and it doesn't subtract the tiles left on the racks at the end of the game.
 
 Requires Android 10 or newer.

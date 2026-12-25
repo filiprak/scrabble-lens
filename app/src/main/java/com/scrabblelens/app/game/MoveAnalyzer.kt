@@ -31,7 +31,7 @@ object MoveAnalyzer {
     const val RACK_SIZE = 7
     const val BINGO_BONUS = 50
 
-    fun analyze(previous: Board, next: Board): MoveResult {
+    fun analyze(previous: Board, next: Board, values: LetterValues = LetterValues.DEFAULT): MoveResult {
         val before = previous.tiles
         val changed = before.filter { (cell, tile) -> next[cell] != tile }.keys
         if (changed.isNotEmpty()) return MoveResult.Invalid(MoveProblem.BoardChanged, changed)
@@ -70,7 +70,7 @@ object MoveAnalyzer {
         }
         return MoveResult.Play(
             placed = placed,
-            words = wordCells.map { score(next, it, cells) },
+            words = wordCells.map { score(next, it, cells, values) },
             bonus = if (cells.size == RACK_SIZE) BINGO_BONUS else 0,
         )
     }
@@ -88,7 +88,7 @@ object MoveAnalyzer {
     }
 
     /** Premium squares count only under the tiles placed in this move. */
-    private fun score(board: Board, word: List<Cell>, placed: Set<Cell>): ScoredWord {
+    private fun score(board: Board, word: List<Cell>, placed: Set<Cell>, values: LetterValues): ScoredWord {
         var sum = 0
         var factor = 1
         val text = StringBuilder()
@@ -96,7 +96,7 @@ object MoveAnalyzer {
             val tile = board[cell]!!
             text.append(tile.letter)
             val premium = if (cell in placed) Premium.at(cell.row, cell.col) else Premium.None
-            sum += tile.points * premium.letterFactor
+            sum += values.points(tile) * premium.letterFactor
             factor *= premium.wordFactor
         }
         return ScoredWord(text.toString(), word, sum * factor)

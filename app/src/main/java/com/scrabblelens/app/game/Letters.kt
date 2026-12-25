@@ -19,3 +19,40 @@ object Letters {
 
     fun isLetter(char: Char): Boolean = char in POINTS
 }
+
+/** Letter values used for scoring: the defaults of [Letters], except for [changes]. */
+class LetterValues private constructor(private val changes: Map<Char, Int>) {
+    fun points(letter: Char): Int = changes[letter] ?: Letters.points(letter)
+
+    /** A blank is always worth nothing. */
+    fun points(tile: Tile): Int = if (tile.blank) 0 else points(tile.letter)
+
+    fun isChanged(letter: Char): Boolean = letter in changes
+    val isDefault: Boolean get() = changes.isEmpty()
+
+    fun with(letter: Char, points: Int): LetterValues {
+        require(points in RANGE)
+        return LetterValues(if (points == Letters.points(letter)) changes - letter else changes + (letter to points))
+    }
+
+    /** Only the changed letters, such as "F4 Ź7". */
+    fun encode(): String = changes.entries.joinToString(" ") { "${it.key}${it.value}" }
+
+    override fun equals(other: Any?) = other is LetterValues && other.changes == changes
+    override fun hashCode() = changes.hashCode()
+    override fun toString() = "LetterValues(${encode()})"
+
+    companion object {
+        val RANGE = 0..99
+        val DEFAULT = LetterValues(emptyMap())
+
+        /** Reads [encode]'s format, skipping anything invalid. */
+        fun decode(text: String): LetterValues = text.split(' ').fold(DEFAULT) { values, entry ->
+            val letter = entry.firstOrNull()
+            val points = entry.drop(1).toIntOrNull()
+            if (letter != null && Letters.isLetter(letter) && points != null && points in RANGE) {
+                values.with(letter, points)
+            } else values
+        }
+    }
+}

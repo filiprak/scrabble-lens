@@ -28,6 +28,8 @@ fun AppRoot() {
     when (val screen = state.screen) {
         Screen.Settings -> SettingsScreen(
             state = update,
+            values = state.values,
+            onValues = gameViewModel::setLetterValues,
             onBack = gameViewModel::back,
             onCheck = { updateViewModel.check() },
             onDownload = updateViewModel::download,
@@ -45,6 +47,7 @@ fun AppRoot() {
             } else {
                 GameScreen(
                     game = game,
+                    values = state.values,
                     newVersion = (update.status as? UpdateStatus.Available)?.update?.versionName,
                     onScan = gameViewModel::openCamera,
                     onEnterByHand = gameViewModel::enterByHand,

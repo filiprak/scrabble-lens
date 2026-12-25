@@ -103,6 +103,16 @@ class MoveAnalyzerTest {
     }
 
     @Test
+    fun changedLetterValuesAreUsed() {
+        val values = LetterValues.DEFAULT.with('B', 4).with('A', 0)
+        val board = Board.EMPTY.put("BAJkI", "H6") // the blank K stays at 0
+        assertEquals((4 + 0 + 3 + 0 + 1) * 2, (MoveAnalyzer.analyze(Board.EMPTY, board, values) as MoveResult.Play).points)
+        assertEquals(values, LetterValues.decode(values.encode()))
+        assertEquals(LetterValues.DEFAULT, values.with('B', 3).with('A', 1))
+        assertEquals(LetterValues.DEFAULT, LetterValues.decode("X5 Ź F999"))
+    }
+
+    @Test
     fun everyLetterHasItsPoints() {
         assertEquals(32, Letters.ALPHABET.length)
         // The point total of the 98 letter tiles, from the distribution printed on the board

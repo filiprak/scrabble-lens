@@ -67,6 +67,11 @@
     <string name="square">Pole %1$s</string>
     <string name="blank_tile">To blank (0 punktów)</string>
     <string name="remove_tile">Usuń płytkę</string>
+    <string name="letter_values">Wartości liter</string>
+    <string name="letter_values_hint">Dotknij litery, aby zmienić jej punkty. Nowe wartości liczą się od następnego ruchu, przyznane punkty zostają.</string>
+    <string name="value_of">Punkty za %1$s</string>
+    <string name="default_value">Domyślnie: %1$d</string>
+    <string name="restore_defaults">Przywróć domyślne</string>
 
     <string name="updates">Aktualizacje</string>
     <string name="version">Zainstalowana wersja: %1$s</string>

@@ -74,6 +74,7 @@ fun ReviewScreen(
         ) {
             BoardView(
                 board = review.next,
+                values = review.values,
                 highlighted = if (review.baseline) emptySet() else review.newTiles,
                 doubtful = review.uncertain,
                 unnamedBlanks = review.blanks,

@@ -26,6 +26,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import com.scrabblelens.app.R
 import com.scrabblelens.app.game.Board
 import com.scrabblelens.app.game.Cell
+import com.scrabblelens.app.game.LetterValues
 import com.scrabblelens.app.game.Premium
 
 /**
@@ -35,6 +36,7 @@ import com.scrabblelens.app.game.Premium
 @Composable
 fun BoardView(
     board: Board,
+    values: LetterValues,
     modifier: Modifier = Modifier,
     highlighted: Set<Cell> = emptySet(),
     doubtful: Set<Cell> = emptySet(),
@@ -103,7 +105,7 @@ fun BoardView(
             )
             if (tile != null && !tile.blank) {
                 centered(
-                    measurer, "${tile.points}", style(0.26f, ink, FontWeight.SemiBold),
+                    measurer, "${values.points(tile)}", style(0.26f, ink, FontWeight.SemiBold),
                     topLeft + Offset(unit * 0.82f, unit * 0.8f),
                 )
             }
