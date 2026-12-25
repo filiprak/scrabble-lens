@@ -36,7 +36,12 @@ fun AppRoot() {
         )
         Screen.Game ->
             if (game == null) {
-                SetupScreen(onStart = gameViewModel::startGame, onSettings = gameViewModel::openSettings)
+                SetupScreen(
+                    joining = state.joining,
+                    onStart = gameViewModel::startGame,
+                    onJoin = gameViewModel::joinGame,
+                    onSettings = gameViewModel::openSettings,
+                )
             } else {
                 GameScreen(
                     game = game,
@@ -52,6 +57,7 @@ fun AppRoot() {
         is Screen.Camera -> CameraScreen(
             busy = screen.busy,
             failed = screen.failed,
+            joining = state.joining != null,
             onStarted = gameViewModel::photoStarted,
             onFailed = gameViewModel::photoFailed,
             onPhoto = gameViewModel::scan,

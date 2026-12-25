@@ -26,6 +26,32 @@ class GameTest {
     }
 
     @Test
+    fun gameCanStartInTheMiddle() {
+        val joined = Game(
+            listOf("Ola", "Jan", "Ewa"), startBoard = board, startScores = listOf(120, 95, 101), firstPlayer = 1,
+        )
+        assertEquals(1, joined.currentPlayer)
+        assertEquals(listOf(120, 95, 101), joined.players.indices.map(joined::score))
+
+        // ŻÓŁW on H7-H10 gets a Y: only the new word counts, and it counts for Jan
+        val next = joined.board.with(Cell(7, 10), Tile('Y'))
+        val move = MoveAnalyzer.analyze(joined.board, next) as MoveResult.Play
+        assertEquals(5 + 0 + 3 + 1 + 2, move.points)
+        val after = joined.play(next, move)
+        assertEquals(listOf(120, 95 + 11, 101), after.players.indices.map(after::score))
+        assertEquals(2, after.currentPlayer)
+        assertEquals(board, after.boardBefore)
+        assertEquals(joined, after.undo())
+        assertEquals(after, Game.fromJson(after.toJson()))
+    }
+
+    @Test
+    fun gamesFromOlderVersionsStillOpen() {
+        val old = """{"players":["Ola","Jan"],"turns":[{"board":"${board.encode()}","words":["ŻÓŁW"],"points":18}]}"""
+        assertEquals(game, Game.fromJson(old))
+    }
+
+    @Test
     fun savedGamesAreRestored() {
         assertEquals(game, Game.fromJson(game.toJson()))
         assertNull(Game.fromJson("{}"))

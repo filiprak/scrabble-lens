@@ -10,6 +10,16 @@
     <string name="add_player">Add player</string>
     <string name="remove_player">Remove player</string>
     <string name="start_game">Start game</string>
+    <string name="join_game">Game already in progress</string>
+    <string name="join_game_hint">Enter the points so far, then photograph the board. Scoring starts with the next word.</string>
+    <string name="points_label">Points</string>
+    <string name="who_is_next">Who plays next?</string>
+    <string name="join_scan">Photograph the board</string>
+    <string name="camera_hint_join">Photograph the board as it is now, before the next move</string>
+    <string name="join_review_title">Check the board</string>
+    <string name="join_review_hint">These tiles won\'t be scored. Compare them with the board and tap a square to correct it, blanks too.</string>
+    <string name="join_no_tiles">No tiles found. Scan again or add them by hand.</string>
+    <string name="join_confirm">Start from this board</string>
 
     <string name="now_playing">Now: %1$s</string>
     <string name="scan_move">Scan the move</string>

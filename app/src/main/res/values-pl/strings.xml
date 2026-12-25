@@ -10,6 +10,16 @@
     <string name="add_player">Dodaj gracza</string>
     <string name="remove_player">Usuń gracza</string>
     <string name="start_game">Rozpocznij grę</string>
+    <string name="join_game">Gra już trwa</string>
+    <string name="join_game_hint">Wpisz dotychczasowe punkty i zrób zdjęcie planszy. Liczenie zacznie się od następnego słowa.</string>
+    <string name="points_label">Punkty</string>
+    <string name="who_is_next">Kto gra następny?</string>
+    <string name="join_scan">Zrób zdjęcie planszy</string>
+    <string name="camera_hint_join">Zrób zdjęcie obecnej planszy, przed następnym ruchem</string>
+    <string name="join_review_title">Sprawdź planszę</string>
+    <string name="join_review_hint">Za te płytki nie będzie punktów. Porównaj je z planszą i dotknij pola, aby je poprawić, także blanki.</string>
+    <string name="join_no_tiles">Nie znaleziono płytek. Skanuj ponownie albo dodaj je ręcznie.</string>
+    <string name="join_confirm">Zacznij od tej planszy</string>
 
     <string name="now_playing">Teraz: %1$s</string>
     <string name="scan_move">Skanuj ruch</string>

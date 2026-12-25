@@ -65,7 +65,7 @@ fun ReviewScreen(
     }
     val move = review.move
     Scaffold(
-        topBar = { TopBar(stringResource(R.string.review_title), onBack) },
+        topBar = { TopBar(stringResource(if (review.baseline) R.string.join_review_title else R.string.review_title), onBack) },
     ) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
@@ -74,27 +74,36 @@ fun ReviewScreen(
         ) {
             BoardView(
                 board = review.next,
-                highlighted = review.newTiles,
+                highlighted = if (review.baseline) emptySet() else review.newTiles,
                 doubtful = review.uncertain,
                 unnamedBlanks = review.blanks,
                 labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 onTap = { if (review.previous[it] == null) editing = it },
             )
-            Text(stringResource(R.string.review_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                stringResource(if (review.baseline) R.string.join_review_hint else R.string.review_hint),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
 
             if (review.blanks.isNotEmpty()) Notice(stringResource(R.string.blanks_pending, review.blanks.names()))
             if (review.uncertain.isNotEmpty()) Notice(stringResource(R.string.uncertain, review.uncertain.names()))
             if (review.different.isNotEmpty()) Notice(stringResource(R.string.different, review.different.names()))
             if (review.missing.isNotEmpty()) Notice(stringResource(R.string.missing, review.missing.names()))
 
-            when (move) {
+            if (review.baseline) {
+                if (review.next.isEmpty && review.blanks.isEmpty()) Notice(stringResource(R.string.join_no_tiles))
+            } else when (move) {
                 is MoveResult.Play -> if (review.blanks.isEmpty()) Points(move)
                 is MoveResult.Invalid -> if (review.blanks.isEmpty()) Notice(problemText(move))
                 MoveResult.NoNewTiles -> if (review.blanks.isEmpty()) Notice(stringResource(R.string.problem_none))
             }
             Button(onClick = onConfirm, enabled = review.canConfirm, modifier = Modifier.fillMaxWidth()) {
-                val points = if (review.canConfirm) (move as MoveResult.Play).points else 0
-                Text(stringResource(R.string.confirm_points, points))
+                if (review.baseline) {
+                    Text(stringResource(R.string.join_confirm))
+                } else {
+                    val points = if (review.canConfirm) (move as MoveResult.Play).points else 0
+                    Text(stringResource(R.string.confirm_points, points))
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onScanAgain, modifier = Modifier.weight(1f)) {

@@ -58,6 +58,7 @@ import java.io.File
 fun CameraScreen(
     busy: Boolean,
     failed: Boolean,
+    joining: Boolean,
     onStarted: () -> Unit,
     onFailed: () -> Unit,
     onPhoto: (Uri) -> Unit,
@@ -127,6 +128,7 @@ fun CameraScreen(
             val message = when {
                 busy -> R.string.reading_board
                 failed -> R.string.photo_failed
+                allowed && joining -> R.string.camera_hint_join
                 allowed -> R.string.camera_hint
                 else -> R.string.camera_denied
             }

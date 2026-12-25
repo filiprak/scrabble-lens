@@ -7,6 +7,7 @@ the app compares it with the previous position, finds the new tiles, and counts 
 - Reads all 32 Polish letters and blanks on the phone, without a network connection
 - Scores the new word, the cross words, premium squares and the 50 points for 7 tiles
 - Every reading can be checked and corrected before it counts
+- Can join a game in progress: enter the points so far, photograph the board, and go on from there
 - 1 to 4 players, move history, pass, undo; Polish and English
 - Updates itself from this repository's releases
 

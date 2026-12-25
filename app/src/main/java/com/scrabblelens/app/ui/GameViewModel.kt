@@ -40,10 +40,13 @@ data class Review(
     val blanks: Set<Cell> = emptySet(),
     val missing: Set<Cell> = emptySet(),
     val different: Set<Cell> = emptySet(),
+    /** The starting position of a game joined in the middle: nothing is scored. */
+    val baseline: Boolean = false,
 ) {
     val move: MoveResult = MoveAnalyzer.analyze(previous, next)
     val newTiles: Set<Cell> get() = next.tiles.keys - previous.tiles.keys
-    val canConfirm: Boolean get() = blanks.isEmpty() && move is MoveResult.Play
+    val canConfirm: Boolean
+        get() = blanks.isEmpty() && if (baseline) !next.isEmpty else move is MoveResult.Play
 }
 
 sealed interface Screen {
@@ -55,7 +58,13 @@ sealed interface Screen {
     data object Settings : Screen
 }
 
-data class GameUiState(val game: Game?, val screen: Screen = Screen.Game, val photo: Bitmap? = null)
+data class GameUiState(
+    val game: Game?,
+    val screen: Screen = Screen.Game,
+    val photo: Bitmap? = null,
+    /** A game joined in the middle, waiting for the photo of its board. */
+    val joining: Game? = null,
+)
 
 class GameViewModel(app: Application) : AndroidViewModel(app) {
     private val store = Store(app)
@@ -69,6 +78,13 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private val board: Board get() = _state.value.game?.board ?: Board.EMPTY
 
     fun startGame(players: List<String>) = setGame(Game(players))
+
+    /** Joins a game in the middle: [game] has the points so far, its board comes from a photo. */
+    fun joinGame(game: Game) {
+        _state.update { it.copy(joining = game) }
+        openCamera()
+    }
+
     fun endGame() = setGame(null)
     fun pass() = _state.value.game?.let { setGame(it.pass()) } ?: Unit
     fun undo() = _state.value.game?.let { setGame(it.undo()) } ?: Unit
@@ -127,6 +143,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             blanks = result.blanks,
             missing = result.missing,
             different = result.different.keys,
+            baseline = _state.value.joining != null,
         )))
     }
 
@@ -171,8 +188,12 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     fun confirm() {
         val review = (_state.value.screen as? Screen.Check)?.review ?: return
-        val move = review.move as? MoveResult.Play ?: return
         if (!review.canConfirm) return
+        if (review.baseline) {
+            _state.value.joining?.let { setGame(it.copy(startBoard = review.next)) }
+            return
+        }
+        val move = review.move as? MoveResult.Play ?: return
         _state.value.game?.let { setGame(it.play(review.next, move)) }
     }
 

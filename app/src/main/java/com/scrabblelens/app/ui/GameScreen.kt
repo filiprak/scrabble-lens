@@ -36,7 +36,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.scrabblelens.app.R
 import com.scrabblelens.app.data.Game
-import com.scrabblelens.app.game.Board
 
 @Composable
 fun GameScreen(
@@ -81,10 +80,9 @@ fun GameScreen(
                 }
             }
             Scores(game)
-            val before = game.turns.getOrNull(game.turns.size - 2)?.board ?: Board.EMPTY
             BoardView(
                 board = game.board,
-                highlighted = game.board.tiles.keys - before.tiles.keys,
+                highlighted = game.board.tiles.keys - game.boardBefore.tiles.keys,
                 labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Button(onClick = onScan, modifier = Modifier.fillMaxWidth()) {
@@ -137,7 +135,7 @@ private fun History(game: Game) {
     game.turns.withIndex().reversed().forEach { (i, turn) ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                game.players[i % game.players.size], Modifier.weight(1f), maxLines = 1,
+                game.players[game.playerOf(i)], Modifier.weight(1f), maxLines = 1,
                 overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
