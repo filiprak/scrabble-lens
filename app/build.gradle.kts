@@ -89,6 +89,8 @@ android {
             applicationIdSuffix = ".debug"
         }
         release {
+            // Phones only; the emulator uses the debug build
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -123,6 +125,9 @@ dependencies {
     implementation(libs.camera.camera2)
     implementation(libs.camera.lifecycle)
     implementation(libs.camera.view)
+
+    // Hand detection. Not the MediaPipe library: it reports usage to Google
+    implementation(libs.litert)
 
     // Updates
     implementation(libs.okhttp)

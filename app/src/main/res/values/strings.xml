@@ -58,6 +58,29 @@
     <string name="auto_count">Count clear moves by itself</string>
     <string name="auto_count_hint">You are asked only when something is unclear. Turn off to check every move.</string>
 
+    <string name="live_mode">Live mode</string>
+    <string name="live_hint">Place your word, then show the OK sign 👌 to the camera</string>
+    <string name="live_hand_away">OK! Now take your hand away</string>
+    <string name="live_count_now">Count now</string>
+    <string name="live_camera_denied">The live mode needs the camera.</string>
+    <string name="live_no_gestures">Hand signs don\'t work on this phone. Tap Count now after each move.</string>
+    <string name="live_no_voice">No Polish voice on this phone. Install one in the text-to-speech settings.</string>
+    <string name="speech_bonus">Bonus for seven tiles, %1$s</string>
+    <string name="speech_total">Together %1$s</string>
+    <string name="speech_next">Now %1$s</string>
+    <string name="speech_pass">Pass. Now %1$s.</string>
+    <string name="speech_nothing_new">I don\'t see a new word.</string>
+    <string name="speech_photo_failed">The photo failed. Show OK again.</string>
+    <string name="speech_no_board">I can\'t see the board. Look at the phone.</string>
+    <string name="speech_blank">Choose the letter of the blank on the phone.</string>
+    <string name="speech_unknown">Not in the dictionary: %1$s. Check on the phone.</string>
+    <string name="speech_check">I\'m not sure about this move. Check on the phone.</string>
+    <string name="hand_credit">Hand detection: MediaPipe hand landmarker models by Google, Apache License 2.0. They run on this phone; camera pictures never leave it.</string>
+    <plurals name="speech_points">
+        <item quantity="one">%1$d point</item>
+        <item quantity="other">%1$d points</item>
+    </plurals>
+
     <string name="review_title">Check the move</string>
     <string name="review_hint">Tap a square to correct it.</string>
     <string name="confirm_points">Confirm · %1$d pts</string>

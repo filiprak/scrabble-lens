@@ -10,6 +10,8 @@ the app compares it with the previous position, finds the new tiles, and counts 
 - Take one photo and play on: photos are read in the background, one after another. Clear moves
   count by themselves and can be undone; unclear ones wait for a check, and Settings can require
   one for every move
+- Live mode: the phone on a stand watches the board. After placing a word, show the OK sign 👌; the
+  app counts the move and says the points in Polish
 - Can join a game in progress: enter the points so far, photograph the board, and go on from there
 - 1 to 4 players, score table with every move and the sums, pass, undo; Polish and English
 - Updates itself from this repository's releases
@@ -34,6 +36,17 @@ Later versions are offered in the app: raise `VERSION` and push to `main`.
 
 Have the whole grid in the frame, from above, in even light. A lamp reflected in the board or the
 tiles is the most common reason for a wrong reading.
+
+## Live mode
+
+Put the phone on a stand above the board, with the whole grid in the picture, and connect the
+charger: the camera and the screen stay on. Hold the OK sign for about half a second, then take your
+hand away; the photo is taken once nothing moves. The phone needs a Polish text-to-speech voice.
+
+The hand is found by Google's MediaPipe hand landmarker networks
+([Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)), unchanged, in
+`app/src/main/assets/hand_detector.tflite` and `hand_joints.tflite`. They run on the phone with
+LiteRT; no picture leaves it.
 
 ## Dictionary
 

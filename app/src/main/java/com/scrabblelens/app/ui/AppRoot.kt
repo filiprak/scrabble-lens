@@ -58,6 +58,7 @@ fun AppRoot() {
                     onTakeBack = gameViewModel::takeBackCounted,
                     newVersion = (update.status as? UpdateStatus.Available)?.update?.versionName,
                     onScan = gameViewModel::openCamera,
+                    onLive = gameViewModel::openLive,
                     onEnterByHand = gameViewModel::enterByHand,
                     onSuggest = gameViewModel::openSuggestions,
                     onPass = gameViewModel::pass,
@@ -66,6 +67,23 @@ fun AppRoot() {
                     onSettings = gameViewModel::openSettings,
                 )
             }
+        Screen.Live -> if (game != null) {
+            LiveScreen(
+                game = game,
+                state = state.live ?: LiveState(),
+                scans = state.scans,
+                problem = state.problem,
+                counted = state.counted,
+                onCapture = gameViewModel::liveCapture,
+                onPhoto = gameViewModel::livePhoto,
+                onFailed = gameViewModel::livePhotoFailed,
+                onCheck = gameViewModel::openProblem,
+                onDiscard = gameViewModel::discardPhoto,
+                onTakeBack = gameViewModel::takeBackCounted,
+                onPass = gameViewModel::pass,
+                onBack = gameViewModel::back,
+            )
+        }
         is Screen.Suggest -> SuggestScreen(
             board = game?.board ?: Board.EMPTY,
             values = state.values,

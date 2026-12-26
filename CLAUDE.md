@@ -19,13 +19,15 @@ game/    rules without Android: Letters (default points), LetterValues (user cha
 vision/  photo -> tiles without Android: BoardLocator (grid), BoardReader (tiles, rotation,
          compareBoards), LetterReader (neural network; weights in assets/letters.bin)
 scan/    without Android: Review (a move to check, and when it is certain), ScanQueue (photos waiting)
+hand/    without Android: HandDetector (hand joints from two networks), OkSign
+live/    LiveWatcher (when to take the photo, without Android), Speaker (Polish speech)
 data/    Game (players, turns, JSON), Store (SharedPreferences)
-camera/  PhotoLoader        update/  AppUpdater, AppVersion        ui/  screens, ViewModels, theme
+camera/  PhotoLoader, LiteModel (runs .tflite)        update/  AppUpdater, AppVersion        ui/  screens, ViewModels, theme
 tools/   train_letters.py (makes letters.bin), build_dictionary.py (makes words.bin),
          setup-signing.sh
 ```
 
-- `game/`, `vision/` and `scan/` stay free of Android classes, so that they run in unit tests.
+- `game/`, `vision/`, `scan/` and `hand/` stay free of Android classes, so that they run in unit tests.
 - `LetterReader.kt` and `tools/train_letters.py` must agree on crop size, normalization, layers and
   class order. After retraining, run `SamplePhotosTest`.
 - `MoveFinder` scores moves by itself for speed and must agree with `MoveAnalyzer`; `MoveFinderTest`
@@ -35,6 +37,10 @@ tools/   train_letters.py (makes letters.bin), build_dictionary.py (makes words.
 - Photos are settled strictly in order, against the board left by the one before. While any waits,
   nothing else may change the game (`whenSettled`), or points would go to the wrong player.
 - Only a `Review.isCertain` move counts without the user; when in doubt, ask.
+- Don't add the MediaPipe library: it reports usage to Google and can't be told not to. The app
+  uses only its networks; CI checks the APK for the reporting addresses.
+- Speech is always Polish (the words are). Live mode counts only certain moves too; an unclear photo
+  is retaken once, then the user is asked.
 - A tile confirmed in an earlier move is never changed by a later photo; contradictions are shown.
 - Every string exists in `values/` and `values-pl/`.
 - When a photo is read wrongly, add it to `app/src/test/resources` with a test.

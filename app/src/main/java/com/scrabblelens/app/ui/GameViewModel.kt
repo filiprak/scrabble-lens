@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.scrabblelens.app.R
 import com.scrabblelens.app.camera.PhotoLoader
 import com.scrabblelens.app.camera.toRgbImage
 import com.scrabblelens.app.data.Game
@@ -18,6 +19,7 @@ import com.scrabblelens.app.game.MoveFinder
 import com.scrabblelens.app.game.MoveResult
 import com.scrabblelens.app.game.Suggestion
 import com.scrabblelens.app.game.Tile
+import com.scrabblelens.app.live.Speaker
 import com.scrabblelens.app.scan.Review
 import com.scrabblelens.app.scan.ScanQueue
 import com.scrabblelens.app.vision.BoardLocation
@@ -46,6 +48,8 @@ sealed interface Screen {
     /** The user marks the grid corners, in pixels of the photo. */
     data class Corners(val corners: List<Point>, val busy: Boolean = false) : Screen
     data class Check(val review: Review) : Screen
+    /** The camera watches the board and waits for the OK sign. */
+    data object Live : Screen
     data object Settings : Screen
     /** Word suggestions; [results] is null until the search has run for the current rack. */
     data class Suggest(
@@ -66,6 +70,15 @@ sealed interface ScanProblem {
 /** A move that counted without being confirmed; it can be taken back until the next change. */
 data class CountedMove(val player: String, val move: MoveResult.Play, val problem: ScanProblem.Check)
 
+/** The live mode, from opening its screen until leaving it; checking a move is a part of it. */
+data class LiveState(
+    /** Counts requested photos: the screen takes one whenever this grows. */
+    val shots: Int = 0,
+    /** A photo was requested but isn't in the queue yet. */
+    val capturing: Boolean = false,
+    val voiceMissing: Boolean = false,
+)
+
 data class GameUiState(
     val game: Game?,
     val values: LetterValues,
@@ -81,7 +94,11 @@ data class GameUiState(
     val scans: Int = 0,
     val problem: ScanProblem? = null,
     val counted: CountedMove? = null,
-)
+    val live: LiveState? = null,
+) {
+    /** Where the user returns to from any other screen of the game. */
+    val home: Screen get() = if (live != null) Screen.Live else Screen.Game
+}
 
 class GameViewModel(app: Application) : AndroidViewModel(app) {
     private val store = Store(app)
@@ -99,6 +116,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private var queueJob: Job? = null
     /** Grid corners in the photo of a game being joined. */
     private var joiningCorners: List<Point>? = null
+    private var speaker: Speaker? = null
+    /** In the live mode, an unclear photo is taken once more before the user is asked. */
+    private var mayRetry = false
     /** The next photo replaces the first one in the queue. */
     private var retake = false
 
@@ -120,24 +140,30 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun endGame() = beginGame(null)
-    fun pass() = whenSettled { game -> setGame(game.pass()) }
+    fun pass() = whenSettled { game ->
+        val next = game.pass()
+        setGame(next)
+        if (_state.value.live != null) speaker?.say(R.string.speech_pass, next.players[next.currentPlayer])
+    }
+
     fun undo() = whenSettled { game -> setGame(game.undo()) }
 
     /** Turns happen in order: nothing else changes the game while photos are waiting. */
     private fun whenSettled(action: (Game) -> Unit) {
-        if (_state.value.scans == 0) _state.value.game?.let(action)
+        if (_state.value.scans == 0 && _state.value.live?.capturing != true) _state.value.game?.let(action)
     }
 
     private fun beginGame(game: Game?) {
         queueJob?.cancel()
         queue.clear()
+        _state.update { it.copy(live = null) }
         setGame(game)
     }
 
     private fun setGame(game: Game?) {
         store.game = game
         _state.update {
-            GameUiState(game, it.values, it.autoCount, scans = queue.size)
+            GameUiState(game, it.values, it.autoCount, screen = it.home, scans = queue.size, live = it.live)
         }
     }
 
@@ -201,7 +227,101 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         scanJob?.cancel()
         searchJob?.cancel()
         retake = false
-        _state.update { it.copy(screen = Screen.Game, photo = null) }
+        _state.update {
+            // Back leaves the live mode only from its own screen
+            val live = if (it.screen == Screen.Live) null else it.live
+            it.copy(live = live).run { copy(screen = home, photo = null) }
+        }
+    }
+
+    // --- Live mode ------------------------------------------------------------------------
+
+    fun openLive() {
+        if (_state.value.game == null) return
+        _state.update { it.copy(live = LiveState(), screen = Screen.Live) }
+        // Created anew each time: a missing voice may be installed by now
+        speaker?.close()
+        speaker = Speaker(getApplication()) {
+            _state.update { it.copy(live = it.live?.copy(voiceMissing = true)) }
+        }
+    }
+
+    /** The OK sign or the button: asks the screen for a photo. */
+    fun liveCapture() {
+        val state = _state.value
+        if (state.live == null || state.live.capturing || state.scans > 0) return
+        mayRetry = true
+        requestShot()
+    }
+
+    private fun requestShot() = _state.update {
+        it.copy(live = it.live?.let { live -> live.copy(shots = live.shots + 1, capturing = true) })
+    }
+
+    fun livePhotoFailed() {
+        _state.update { it.copy(live = it.live?.copy(capturing = false)) }
+        speaker?.say(R.string.speech_photo_failed)
+    }
+
+    fun livePhoto(uri: Uri) {
+        if (_state.value.live == null) {
+            PhotoLoader.deleteCapture(uri)
+            return
+        }
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) { PhotoLoader.open(getApplication(), uri).use(queue::add) }
+                _state.update { it.copy(scans = queue.size, live = it.live?.copy(capturing = false)) }
+                readQueue()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                livePhotoFailed()
+            } finally {
+                PhotoLoader.deleteCapture(uri)
+            }
+        }
+    }
+
+    /**
+     * What the live mode does with an unclear photo before asking the user: nothing new on the
+     * board is only said, and a doubtful reading gets a second photo. False if the user must look.
+     */
+    private fun settleLive(problem: ScanProblem): Boolean {
+        if (_state.value.live == null) return false
+        val review = (problem as? ScanProblem.Check)?.review
+        val boardAgrees = review != null && review.missing.isEmpty() && review.different.isEmpty()
+        val nothingNew = boardAgrees && review.blanks.isEmpty() && review.move is MoveResult.NoNewTiles
+        val readWell = boardAgrees && review.uncertain.isEmpty() &&
+            (review.blanks.isNotEmpty() || review.move is MoveResult.Play)
+        val retry = !nothingNew && !readWell && mayRetry
+        if (!nothingNew && !retry) return false
+
+        queue.dropHead()
+        _state.update { it.copy(scans = queue.size) }
+        mayRetry = false
+        if (retry) requestShot() else speaker?.say(R.string.speech_nothing_new)
+        return true
+    }
+
+    private fun sayProblem(problem: ScanProblem) {
+        val review = (problem as? ScanProblem.Check)?.review
+        when {
+            review == null -> speaker?.say(R.string.speech_no_board)
+            review.blanks.isNotEmpty() -> speaker?.say(R.string.speech_blank)
+            review.unknownWords.isNotEmpty() ->
+                speaker?.say(R.string.speech_unknown, review.unknownWords.joinToString(", ") { it.lowercase() })
+            else -> speaker?.say(R.string.speech_check)
+        }
+    }
+
+    private fun sayMove(move: MoveResult.Play, game: Game) {
+        if (_state.value.live == null) return
+        speaker?.sayMove(move, game.players[game.currentPlayer].takeIf { game.players.size > 1 })
+    }
+
+    override fun onCleared() {
+        speaker?.close()
     }
 
     // --- Photos ---------------------------------------------------------------------------
@@ -234,7 +354,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                         retake = false
                         _state.update {
                             it.copy(
-                                screen = Screen.Game,
+                                screen = it.home,
                                 scans = queue.size,
                                 problem = if (replace) null else it.problem,
                             )
@@ -294,7 +414,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     private fun settle(game: Game, problem: ScanProblem) {
         val review = (problem as? ScanProblem.Check)?.review
         val move = review?.move
-        if (_state.value.autoCount && review != null && review.isCertain && move is MoveResult.Play) {
+        // In the live mode the OK sign is the go-ahead
+        val mayCount = _state.value.autoCount || _state.value.live != null
+        if (mayCount && review != null && review.isCertain && move is MoveResult.Play) {
             val next = game.play(review.next, move)
             store.game = next
             queue.headCounted()
@@ -306,9 +428,11 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                     counted = CountedMove(game.players[game.currentPlayer], move, problem),
                 )
             }
-        } else {
+            sayMove(move, next)
+        } else if (!settleLive(problem)) {
             // The last counted move can still be taken back: a wrong one often shows up only now
             _state.update { it.copy(problem = problem) }
+            if (_state.value.live != null) sayProblem(problem)
             val open = !_state.value.autoCount && problem != ScanProblem.Unreadable
             if (open && _state.value.screen == Screen.Game) openProblem()
         }
@@ -347,7 +471,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     fun discardPhoto() {
         if (_state.value.problem == null) return
         queue.dropHead()
-        _state.update { it.copy(screen = Screen.Game, photo = null, problem = null, scans = queue.size) }
+        _state.update { it.copy(screen = it.home, photo = null, problem = null, scans = queue.size) }
         readQueue()
     }
 
@@ -450,7 +574,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         val move = review.move as? MoveResult.Play ?: return
         val game = state.game ?: return
         if (state.problem != null) queue.dropHead()
-        setGame(game.play(review.next, move))
+        val next = game.play(review.next, move)
+        setGame(next)
+        sayMove(move, next)
         readQueue()
     }
 }

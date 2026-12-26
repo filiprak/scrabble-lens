@@ -58,6 +58,31 @@
     <string name="auto_count">Licz oczywiste ruchy automatycznie</string>
     <string name="auto_count_hint">Aplikacja zapyta tylko, gdy coś jest niejasne. Wyłącz, aby sprawdzać każdy ruch.</string>
 
+    <string name="live_mode">Tryb na żywo</string>
+    <string name="live_hint">Ułóż słowo i pokaż do kamery znak OK 👌</string>
+    <string name="live_hand_away">OK! Teraz zabierz rękę</string>
+    <string name="live_count_now">Policz teraz</string>
+    <string name="live_camera_denied">Tryb na żywo wymaga aparatu.</string>
+    <string name="live_no_gestures">Gesty nie działają na tym telefonie. Po każdym ruchu dotknij Policz teraz.</string>
+    <string name="live_no_voice">Brak polskiego głosu w telefonie. Zainstaluj go w ustawieniach zamiany tekstu na mowę.</string>
+    <string name="speech_bonus">Premia za siedem płytek, %1$s</string>
+    <string name="speech_total">Razem %1$s</string>
+    <string name="speech_next">Teraz %1$s</string>
+    <string name="speech_pass">Pas. Teraz %1$s.</string>
+    <string name="speech_nothing_new">Nie widzę nowego słowa.</string>
+    <string name="speech_photo_failed">Zdjęcie się nie udało. Pokaż OK jeszcze raz.</string>
+    <string name="speech_no_board">Nie widzę planszy. Spójrz na telefon.</string>
+    <string name="speech_blank">Wybierz literę blanka na telefonie.</string>
+    <string name="speech_unknown">Nie ma w słowniku: %1$s. Sprawdź na telefonie.</string>
+    <string name="speech_check">Nie mam pewności co do tego ruchu. Sprawdź na telefonie.</string>
+    <string name="hand_credit">Wykrywanie dłoni: modele MediaPipe hand landmarker od Google, licencja Apache 2.0. Działają na tym telefonie, a obraz z kamery nigdy go nie opuszcza.</string>
+    <plurals name="speech_points">
+        <item quantity="one">%1$d punkt</item>
+        <item quantity="few">%1$d punkty</item>
+        <item quantity="many">%1$d punktów</item>
+        <item quantity="other">%1$d punktu</item>
+    </plurals>
+
     <string name="review_title">Sprawdź ruch</string>
     <string name="review_hint">Dotknij pola, aby je poprawić.</string>
     <string name="confirm_points">Zatwierdź · %1$d pkt</string>

@@ -95,6 +95,7 @@ fun SettingsScreen(
                 Modifier.padding(top = 16.dp), style = MaterialTheme.typography.titleLarge,
             )
             Text(stringResource(R.string.dictionary_credit), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.hand_credit), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

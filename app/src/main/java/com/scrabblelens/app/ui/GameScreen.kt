@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -58,6 +59,7 @@ fun GameScreen(
     onTakeBack: () -> Unit,
     newVersion: String?,
     onScan: () -> Unit,
+    onLive: () -> Unit,
     onEnterByHand: () -> Unit,
     onSuggest: () -> Unit,
     onPass: () -> Unit,
@@ -112,6 +114,10 @@ fun GameScreen(
                 Icon(Icons.Default.PhotoCamera, contentDescription = null)
                 Text(stringResource(R.string.scan_move), Modifier.padding(start = 8.dp))
             }
+            OutlinedButton(onClick = onLive, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Default.Videocam, contentDescription = null)
+                Text(stringResource(R.string.live_mode), Modifier.padding(start = 8.dp))
+            }
             // The next turn can't begin before the photos are settled
             val settled = scans == 0
             OutlinedButton(onClick = onSuggest, enabled = settled, modifier = Modifier.fillMaxWidth()) {
@@ -138,7 +144,7 @@ fun GameScreen(
 
 /** The first photo waits for the user. */
 @Composable
-private fun ProblemCard(problem: ScanProblem, scans: Int, onCheck: () -> Unit, onDiscard: () -> Unit) {
+fun ProblemCard(problem: ScanProblem, scans: Int, onCheck: () -> Unit, onDiscard: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -183,7 +189,7 @@ private fun ReadingCard(scans: Int) {
 
 /** What was counted without asking. */
 @Composable
-private fun CountedCard(counted: CountedMove, onTakeBack: () -> Unit) {
+fun CountedCard(counted: CountedMove, onTakeBack: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(

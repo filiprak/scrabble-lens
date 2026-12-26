@@ -96,6 +96,17 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk "dist/scrabble-lens-${SCRABBLE_LENS_VERSION_NAME}.apk"
           cp app/build/outputs/apk/release/app-release.apk dist/scrabble-lens.apk
 
+      # The camera is always on in the live mode, so no library may report to anyone
+      - name: Check for usage reporting
+        if: env.BUILD_APK == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/apk"
+          unzip -qo app/build/outputs/apk/release/app-release.apk -d "$RUNNER_TEMP/apk"
+          if grep -raoE 'odml\.pa\.googleapis\.com|play\.googleapis\.com/log|firebaselogging|app-measurement\.com' "$RUNNER_TEMP/apk" | sort | uniq -c | grep .; then
+            echo "::error::A library in the APK reports usage"
+            exit 1
+          fi
+
       - name: Remove keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks"
