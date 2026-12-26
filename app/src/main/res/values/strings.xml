@@ -64,7 +64,10 @@
     <string name="live_count_now">Count now</string>
     <string name="live_camera_denied">The live mode needs the camera.</string>
     <string name="live_no_gestures">Hand signs don\'t work on this phone. Tap Count now after each move.</string>
-    <string name="live_no_voice">No Polish voice on this phone. Install one in the text-to-speech settings.</string>
+    <string name="live_no_voice">No voice works on this phone. Check Text-to-speech in the phone\'s settings.</string>
+    <string name="live_muted">The media volume is off. Turn it up to hear the points.</string>
+    <string name="live_english_voice">Using an English voice. For Polish, add it in the phone\'s Text-to-speech settings.</string>
+    <string name="speech_ready">Live mode is on.</string>
     <string name="speech_bonus">Bonus for seven tiles, %1$s</string>
     <string name="speech_total">Together %1$s</string>
     <string name="speech_next">Now %1$s</string>

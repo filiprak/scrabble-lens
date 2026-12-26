@@ -20,6 +20,7 @@ import com.scrabblelens.app.game.MoveResult
 import com.scrabblelens.app.game.Suggestion
 import com.scrabblelens.app.game.Tile
 import com.scrabblelens.app.live.Speaker
+import com.scrabblelens.app.live.SpeechStatus
 import com.scrabblelens.app.scan.Review
 import com.scrabblelens.app.scan.ScanQueue
 import com.scrabblelens.app.vision.BoardLocation
@@ -76,7 +77,8 @@ data class LiveState(
     val shots: Int = 0,
     /** A photo was requested but isn't in the queue yet. */
     val capturing: Boolean = false,
-    val voiceMissing: Boolean = false,
+    /** Null until a voice was found or all failed. */
+    val speech: SpeechStatus? = null,
 )
 
 data class GameUiState(
@@ -241,9 +243,9 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(live = LiveState(), screen = Screen.Live) }
         // Created anew each time: a missing voice may be installed by now
         speaker?.close()
-        speaker = Speaker(getApplication()) {
-            _state.update { it.copy(live = it.live?.copy(voiceMissing = true)) }
-        }
+        speaker = Speaker(getApplication()) { status ->
+            _state.update { it.copy(live = it.live?.copy(speech = status)) }
+        }.apply { say(R.string.speech_ready) } // so that the user hears at once whether it works
     }
 
     /** The OK sign or the button: asks the screen for a photo. */
@@ -310,7 +312,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             review == null -> speaker?.say(R.string.speech_no_board)
             review.blanks.isNotEmpty() -> speaker?.say(R.string.speech_blank)
             review.unknownWords.isNotEmpty() ->
-                speaker?.say(R.string.speech_unknown, review.unknownWords.joinToString(", ") { it.lowercase() })
+                speaker?.sayUnknown(review.unknownWords)
             else -> speaker?.say(R.string.speech_check)
         }
     }

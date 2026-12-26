@@ -41,7 +41,8 @@ tiles is the most common reason for a wrong reading.
 
 Put the phone on a stand above the board, with the whole grid in the picture, and connect the
 charger: the camera and the screen stay on. Hold the OK sign for about half a second, then take your
-hand away; the photo is taken once nothing moves. The phone needs a Polish text-to-speech voice.
+hand away; the photo is taken once nothing moves. The app uses a Polish voice of any speech
+engine on the phone, or an English one if there is none.
 
 The hand is found by Google's MediaPipe hand landmarker networks
 ([Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)), unchanged, in

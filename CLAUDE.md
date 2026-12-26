@@ -39,7 +39,8 @@ tools/   train_letters.py (makes letters.bin), build_dictionary.py (makes words.
 - Only a `Review.isCertain` move counts without the user; when in doubt, ask.
 - Don't add the MediaPipe library: it reports usage to Google and can't be told not to. The app
   uses only its networks; CI checks the APK for the reporting addresses.
-- Speech is always Polish (the words are). Live mode counts only certain moves too; an unclear photo
+- Speech is Polish, whatever the app's language (the words are); an English voice, with the words
+  respelled by `Pronunciation`, is only the fallback. Live mode counts only certain moves too; an unclear photo
   is retaken once, then the user is asked.
 - A tile confirmed in an earlier move is never changed by a later photo; contradictions are shown.
 - Every string exists in `values/` and `values-pl/`.

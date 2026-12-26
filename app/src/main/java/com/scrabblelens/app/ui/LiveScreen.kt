@@ -56,6 +56,7 @@ import com.scrabblelens.app.camera.toRgbImage
 import com.scrabblelens.app.data.Game
 import com.scrabblelens.app.live.LivePhase
 import com.scrabblelens.app.live.LiveWatcher
+import com.scrabblelens.app.live.Voice
 import java.util.concurrent.Executors
 
 /** Time between two looks for a hand; more often only costs battery. */
@@ -219,8 +220,18 @@ fun LiveScreen(
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
-            if (state.voiceMissing) {
-                Text(stringResource(R.string.live_no_voice), color = Color.White, textAlign = TextAlign.Center)
+            val speechNote = when {
+                state.speech == null -> null
+                state.speech.voice == null -> R.string.live_no_voice
+                state.speech.muted -> R.string.live_muted
+                state.speech.voice == Voice.English -> R.string.live_english_voice
+                else -> null
+            }
+            if (speechNote != null) {
+                Text(
+                    stringResource(speechNote), color = Color.White, textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (allowed) {
