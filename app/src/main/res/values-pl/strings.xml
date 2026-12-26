@@ -44,6 +44,19 @@
     <string name="corners_hint">Przeciągnij punkty na rogi siatki (zewnętrzne rogi pól A1, A15, O15 i O1).</string>
     <string name="corners_done">Odczytaj planszę</string>
 
+    <string name="saving_photo">Zapisuję zdjęcie…</string>
+    <string name="check_move">Sprawdź ten ruch</string>
+    <string name="check_move_doubt">Coś jest niejasne, więc ruch nie został jeszcze policzony.</string>
+    <string name="check_move_corners">Nie znaleziono planszy na zdjęciu. Zaznacz jej rogi.</string>
+    <string name="check">Sprawdź</string>
+    <string name="discard_photo">Odrzuć zdjęcie</string>
+    <string name="photos_waiting">Czekające zdjęcia: %1$d</string>
+    <string name="counted">%1$s: %2$s, %3$d pkt</string>
+    <string name="unknown_words">Brak w słowniku: %1$s. Sprawdź litery, nadal możesz zatwierdzić.</string>
+    <string name="scanning">Skanowanie</string>
+    <string name="auto_count">Licz oczywiste ruchy automatycznie</string>
+    <string name="auto_count_hint">Aplikacja zapyta tylko, gdy coś jest niejasne. Wyłącz, aby sprawdzać każdy ruch.</string>
+
     <string name="review_title">Sprawdź ruch</string>
     <string name="review_hint">Dotknij pola, aby je poprawić.</string>
     <string name="confirm_points">Zatwierdź · %1$d pkt</string>

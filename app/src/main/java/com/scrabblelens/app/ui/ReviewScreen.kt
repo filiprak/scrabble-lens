@@ -41,6 +41,7 @@ import com.scrabblelens.app.game.Letters
 import com.scrabblelens.app.game.MoveProblem
 import com.scrabblelens.app.game.MoveResult
 import com.scrabblelens.app.game.Tile
+import com.scrabblelens.app.scan.Review
 
 @Composable
 fun ReviewScreen(
@@ -90,6 +91,10 @@ fun ReviewScreen(
             if (review.uncertain.isNotEmpty()) Notice(stringResource(R.string.uncertain, review.uncertain.names()))
             if (review.different.isNotEmpty()) Notice(stringResource(R.string.different, review.different.names()))
             if (review.missing.isNotEmpty()) Notice(stringResource(R.string.missing, review.missing.names()))
+
+            if (!review.baseline && review.blanks.isEmpty() && review.unknownWords.isNotEmpty()) {
+                Notice(stringResource(R.string.unknown_words, review.unknownWords.joinToString(", ")))
+            }
 
             if (review.baseline) {
                 if (review.next.isEmpty && review.blanks.isEmpty()) Notice(stringResource(R.string.join_no_tiles))

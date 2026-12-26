@@ -52,7 +52,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.scrabblelens.app.R
-import java.io.File
+import com.scrabblelens.app.camera.PhotoLoader
 
 @Composable
 fun CameraScreen(
@@ -89,7 +89,7 @@ fun CameraScreen(
 
     fun takePhoto() {
         onStarted()
-        val file = File(context.cacheDir, "board.jpg")
+        val file = PhotoLoader.newCapture(context)
         cameraController.takePicture(
             ImageCapture.OutputFileOptions.Builder(file).build(),
             ContextCompat.getMainExecutor(context),
@@ -126,7 +126,8 @@ fun CameraScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             val message = when {
-                busy -> R.string.reading_board
+                busy && joining -> R.string.reading_board
+                busy -> R.string.saving_photo
                 failed -> R.string.photo_failed
                 allowed && joining -> R.string.camera_hint_join
                 allowed -> R.string.camera_hint

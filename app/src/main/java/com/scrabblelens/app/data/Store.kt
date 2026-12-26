@@ -17,6 +17,11 @@ class Store(context: Context) {
         get() = prefs.getString("game", null)?.let(Game::fromJson)
         set(value) = prefs.edit { putString("game", value?.toJson()) }
 
+    /** Count clear moves without asking. */
+    var autoCount: Boolean
+        get() = prefs.getBoolean("auto_count", true)
+        set(value) = prefs.edit { putBoolean("auto_count", value) }
+
     var letterValues: LetterValues
         get() = LetterValues.decode(prefs.getString("letter_values", null).orEmpty())
         set(value) = prefs.edit { putString("letter_values", value.encode()) }

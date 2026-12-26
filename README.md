@@ -7,14 +7,16 @@ the app compares it with the previous position, finds the new tiles, and counts 
 - Reads all 32 Polish letters and blanks on the phone, without a network connection
 - Scores the new word, the cross words, premium squares and the 50 points for 7 tiles
 - Suggests the best-scoring words for your letters and the current board, offline
-- Every reading can be checked and corrected before it counts
+- Take one photo and play on: photos are read in the background, one after another. Clear moves
+  count by themselves and can be undone; unclear ones wait for a check, and Settings can require
+  one for every move
 - Can join a game in progress: enter the points so far, photograph the board, and go on from there
 - 1 to 4 players, move history, pass, undo; Polish and English
 - Updates itself from this repository's releases
 
 It knows the standard 15x15 board with the current Polish letter values, which can be changed in
-Settings. It doesn't reject
-words missing from the dictionary, and it doesn't subtract the tiles left on the racks at the end of the game.
+Settings. It warns about
+words missing from the dictionary but doesn't reject them, and it doesn't subtract the tiles left on the racks at the end of the game.
 
 Requires Android 10 or newer.
 

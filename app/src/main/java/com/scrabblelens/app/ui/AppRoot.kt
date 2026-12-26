@@ -31,6 +31,8 @@ fun AppRoot() {
             state = update,
             values = state.values,
             onValues = gameViewModel::setLetterValues,
+            autoCount = state.autoCount,
+            onAutoCount = gameViewModel::setAutoCount,
             onBack = gameViewModel::back,
             onCheck = { updateViewModel.check() },
             onDownload = updateViewModel::download,
@@ -48,6 +50,12 @@ fun AppRoot() {
                 GameScreen(
                     game = game,
                     values = state.values,
+                    scans = state.scans,
+                    problem = state.problem,
+                    counted = state.counted,
+                    onCheck = gameViewModel::openProblem,
+                    onDiscard = gameViewModel::discardPhoto,
+                    onTakeBack = gameViewModel::takeBackCounted,
                     newVersion = (update.status as? UpdateStatus.Available)?.update?.versionName,
                     onScan = gameViewModel::openCamera,
                     onEnterByHand = gameViewModel::enterByHand,
@@ -90,10 +98,10 @@ fun AppRoot() {
         }
         is Screen.Check -> ReviewScreen(
             review = screen.review,
-            hasPhoto = state.photo != null,
+            hasPhoto = state.photo != null || state.problem != null,
             onSetTile = gameViewModel::setTile,
             onConfirm = gameViewModel::confirm,
-            onScanAgain = gameViewModel::openCamera,
+            onScanAgain = gameViewModel::scanAgain,
             onFixGrid = gameViewModel::fixGrid,
             onBack = gameViewModel::back,
         )

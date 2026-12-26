@@ -44,6 +44,19 @@
     <string name="corners_hint">Drag the dots to the corners of the grid (the outer corners of A1, A15, O15 and O1).</string>
     <string name="corners_done">Read the board</string>
 
+    <string name="saving_photo">Saving the photo…</string>
+    <string name="check_move">Check this move</string>
+    <string name="check_move_doubt">Something is unclear, so it hasn\'t been counted yet.</string>
+    <string name="check_move_corners">The board wasn\'t found in the photo. Mark its corners.</string>
+    <string name="check">Check</string>
+    <string name="discard_photo">Discard photo</string>
+    <string name="photos_waiting">Photos waiting: %1$d</string>
+    <string name="counted">%1$s: %2$s, %3$d pts</string>
+    <string name="unknown_words">Not in the dictionary: %1$s. Check the letters; you can still confirm.</string>
+    <string name="scanning">Scanning</string>
+    <string name="auto_count">Count clear moves by itself</string>
+    <string name="auto_count_hint">You are asked only when something is unclear. Turn off to check every move.</string>
+
     <string name="review_title">Check the move</string>
     <string name="review_hint">Tap a square to correct it.</string>
     <string name="confirm_points">Confirm · %1$d pts</string>

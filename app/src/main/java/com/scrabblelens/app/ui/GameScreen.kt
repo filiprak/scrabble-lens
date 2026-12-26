@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -15,8 +16,10 @@ import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +46,12 @@ import com.scrabblelens.app.game.LetterValues
 fun GameScreen(
     game: Game,
     values: LetterValues,
+    scans: Int,
+    problem: ScanProblem?,
+    counted: CountedMove?,
+    onCheck: () -> Unit,
+    onDiscard: () -> Unit,
+    onTakeBack: () -> Unit,
     newVersion: String?,
     onScan: () -> Unit,
     onEnterByHand: () -> Unit,
@@ -83,6 +92,11 @@ fun GameScreen(
                     Text(stringResource(R.string.update_banner, newVersion), Modifier.padding(12.dp))
                 }
             }
+            when {
+                problem != null -> ProblemCard(problem, scans, onCheck, onDiscard)
+                scans > 0 -> ReadingCard(scans)
+            }
+            if (counted != null) CountedCard(counted, onTakeBack)
             Scores(game)
             BoardView(
                 board = game.board,
@@ -94,22 +108,97 @@ fun GameScreen(
                 Icon(Icons.Default.PhotoCamera, contentDescription = null)
                 Text(stringResource(R.string.scan_move), Modifier.padding(start = 8.dp))
             }
-            OutlinedButton(onClick = onSuggest, modifier = Modifier.fillMaxWidth()) {
+            // The next turn can't begin before the photos are settled
+            val settled = scans == 0
+            OutlinedButton(onClick = onSuggest, enabled = settled, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.Lightbulb, contentDescription = null)
                 Text(stringResource(R.string.suggest_word), Modifier.padding(start = 8.dp))
             }
-            OutlinedButton(onClick = onEnterByHand, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = onEnterByHand, enabled = settled, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.enter_by_hand))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onPass, modifier = Modifier.weight(1f)) {
+                OutlinedButton(onClick = onPass, enabled = settled, modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.pass_turn))
                 }
-                OutlinedButton(onClick = onUndo, enabled = game.turns.isNotEmpty(), modifier = Modifier.weight(1f)) {
+                OutlinedButton(
+                    onClick = onUndo, enabled = settled && game.turns.isNotEmpty(), modifier = Modifier.weight(1f),
+                ) {
                     Text(stringResource(R.string.undo))
                 }
             }
             History(game)
+        }
+    }
+}
+
+/** The first photo waits for the user. */
+@Composable
+private fun ProblemCard(problem: ScanProblem, scans: Int, onCheck: () -> Unit, onDiscard: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        ),
+    ) {
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) {
+            Text(stringResource(R.string.check_move), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(when (problem) {
+                is ScanProblem.Check -> R.string.check_move_doubt
+                ScanProblem.BoardNotFound -> R.string.check_move_corners
+                ScanProblem.Unreadable -> R.string.photo_failed
+            }))
+            if (scans > 1) Text(stringResource(R.string.photos_waiting, scans - 1))
+            Row(Modifier.align(Alignment.End)) {
+                val colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onErrorContainer)
+                TextButton(onClick = onDiscard, colors = colors) { Text(stringResource(R.string.discard_photo)) }
+                TextButton(onClick = onCheck, colors = colors) {
+                    Text(stringResource(if (problem == ScanProblem.Unreadable) R.string.scan_again else R.string.check))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReadingCard(scans: Int) {
+    Card(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+            Column {
+                Text(stringResource(R.string.reading_board))
+                if (scans > 1) Text(stringResource(R.string.photos_waiting, scans - 1))
+            }
+        }
+    }
+}
+
+/** What was counted without asking. */
+@Composable
+private fun CountedCard(counted: CountedMove, onTakeBack: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+    ) {
+        Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(
+                    R.string.counted, counted.player,
+                    counted.move.words.joinToString(", ") { it.text }, counted.move.points,
+                ),
+                Modifier.weight(1f).padding(vertical = 12.dp),
+            )
+            TextButton(
+                onClick = onTakeBack,
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
+            ) { Text(stringResource(R.string.undo)) }
         }
     }
 }
