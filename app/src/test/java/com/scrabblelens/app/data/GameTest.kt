@@ -46,6 +46,18 @@ class GameTest {
     }
 
     @Test
+    fun roundsFormAScoreTable() {
+        val joined = Game(listOf("Ola", "Jan", "Ewa"), firstPlayer = 1)
+        assertEquals(emptyList<List<Turn?>>(), joined.rounds())
+        val turns = List(4) { Turn(Board.EMPTY, listOf("KOT"), it) }
+        // Jan starts, so Ola has no turn in the first round, and Ewa none yet in the third
+        assertEquals(
+            listOf(listOf(null, 0, 1), listOf(2, 3, null)),
+            joined.copy(turns = turns).rounds().map { row -> row.map { it?.points } },
+        )
+    }
+
+    @Test
     fun gamesFromOlderVersionsStillOpen() {
         val old = """{"players":["Ola","Jan"],"turns":[{"board":"${board.encode()}","words":["ŻÓŁW"],"points":18}]}"""
         assertEquals(game, Game.fromJson(old))

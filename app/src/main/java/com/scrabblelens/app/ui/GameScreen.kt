@@ -2,11 +2,13 @@ package com.scrabblelens.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -20,6 +22,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.scrabblelens.app.R
@@ -127,7 +131,7 @@ fun GameScreen(
                     Text(stringResource(R.string.undo))
                 }
             }
-            History(game)
+            ScoreTable(game)
         }
     }
 }
@@ -226,21 +230,61 @@ private fun Scores(game: Game) {
     }
 }
 
+/** The score sheet: a column per player, a row per round, and the sums. */
 @Composable
-private fun History(game: Game) {
-    if (game.turns.isEmpty()) return
+private fun ScoreTable(game: Game) {
+    val started = game.startScores.any { it != 0 }
+    if (game.turns.isEmpty() && !started) return
     Text(stringResource(R.string.history), style = MaterialTheme.typography.titleMedium)
-    game.turns.withIndex().reversed().forEach { (i, turn) ->
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                game.players[game.playerOf(i)], Modifier.weight(1f), maxLines = 1,
-                overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                if (turn.words.isEmpty()) stringResource(R.string.passed) else turn.words.joinToString(", "),
-                Modifier.weight(2f),
-            )
-            Text("${turn.points}", fontWeight = FontWeight.Bold)
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = 8.dp)) {
+            TableRow("", game.players.size) { player ->
+                Text(
+                    game.players[player], maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+            if (started) {
+                HorizontalDivider()
+                TableRow("", game.players.size) { player ->
+                    Text("${game.startScores[player]}", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.points_before), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            game.rounds().forEachIndexed { i, round ->
+                HorizontalDivider()
+                TableRow("${i + 1}", game.players.size) { player ->
+                    val turn = round[player] ?: return@TableRow
+                    Text("${turn.points}", fontWeight = FontWeight.Bold)
+                    Text(
+                        if (turn.words.isEmpty()) stringResource(R.string.passed) else turn.words.joinToString(", "),
+                        style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center,
+                    )
+                }
+            }
+            HorizontalDivider(thickness = 2.dp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TableRow("Σ", game.players.size) { player ->
+                Text(
+                    "${game.score(player)}",
+                    style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TableRow(label: String, players: Int, cell: @Composable ColumnScope.(Int) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            label, Modifier.width(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelMedium,
+        )
+        for (player in 0 until players) {
+            Column(
+                Modifier.weight(1f).padding(horizontal = 2.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) { cell(player) }
         }
     }
 }

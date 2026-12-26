@@ -28,7 +28,8 @@
     <string name="undo">Undo</string>
     <string name="new_game">New game</string>
     <string name="new_game_question">Start a new game? The current one will be deleted.</string>
-    <string name="history">Moves</string>
+    <string name="history">Score table</string>
+    <string name="points_before">before</string>
     <string name="passed">passed</string>
     <string name="update_banner">Version %1$s is available</string>
 

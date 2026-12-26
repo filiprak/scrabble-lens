@@ -11,7 +11,7 @@ the app compares it with the previous position, finds the new tiles, and counts 
   count by themselves and can be undone; unclear ones wait for a check, and Settings can require
   one for every move
 - Can join a game in progress: enter the points so far, photograph the board, and go on from there
-- 1 to 4 players, move history, pass, undo; Polish and English
+- 1 to 4 players, score table with every move and the sums, pass, undo; Polish and English
 - Updates itself from this repository's releases
 
 It knows the standard 15x15 board with the current Polish letter values, which can be changed in

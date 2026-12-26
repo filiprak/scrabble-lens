@@ -30,6 +30,16 @@ data class Game(
     fun score(player: Int): Int =
         startScores[player] + turns.filterIndexed { i, _ -> playerOf(i) == player }.sumOf { it.points }
 
+    /**
+     * The turns as a score table: a row per round, with a place for each player. A place is null
+     * if the player hasn't played in that round (yet).
+     */
+    fun rounds(): List<List<Turn?>> {
+        val places = List<Turn?>(firstPlayer) { null } + turns
+        return places.chunked(players.size) { row -> List(players.size) { row.getOrNull(it) } }
+            .takeIf { turns.isNotEmpty() }.orEmpty()
+    }
+
     fun play(next: Board, move: MoveResult.Play) = copy(turns = turns + Turn(next, move.words.map { it.text }, move.points))
     fun pass() = copy(turns = turns + Turn(board, emptyList(), 0))
     fun undo() = copy(turns = turns.dropLast(1))

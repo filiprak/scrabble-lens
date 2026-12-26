@@ -28,7 +28,8 @@
     <string name="undo">Cofnij</string>
     <string name="new_game">Nowa gra</string>
     <string name="new_game_question">Rozpocząć nową grę? Obecna zostanie usunięta.</string>
-    <string name="history">Ruchy</string>
+    <string name="history">Tabela wyników</string>
+    <string name="points_before">wcześniej</string>
     <string name="passed">pas</string>
     <string name="update_banner">Dostępna jest wersja %1$s</string>
 
