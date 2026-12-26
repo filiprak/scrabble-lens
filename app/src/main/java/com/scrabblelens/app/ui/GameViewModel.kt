@@ -31,6 +31,7 @@ import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -211,7 +212,10 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     /** A new photo: it joins the queue and the user can move on. */
     fun scan(uri: Uri) {
-        if (_state.value.screen !is Screen.Camera) return // left the camera in the meantime
+        if (_state.value.screen !is Screen.Camera) { // left the camera in the meantime
+            PhotoLoader.deleteCapture(uri)
+            return
+        }
         show(Screen.Camera(busy = true))
         scanJob?.cancel()
         scanJob = viewModelScope.launch {
@@ -220,18 +224,21 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                     readStartBoard(uri)
                 } else {
                     val replace = retake
-                    withContext(Dispatchers.IO) {
-                        PhotoLoader.open(getApplication(), uri).use {
-                            if (replace) queue.replaceHead(it) else queue.add(it)
+                    // Leaving now must not separate the stored photo from the state
+                    withContext(NonCancellable) {
+                        withContext(Dispatchers.IO) {
+                            PhotoLoader.open(getApplication(), uri).use {
+                                if (replace) queue.replaceHead(it) else queue.add(it)
+                            }
                         }
-                    }
-                    retake = false
-                    _state.update {
-                        it.copy(
-                            screen = Screen.Game,
-                            scans = queue.size,
-                            problem = if (replace) null else it.problem,
-                        )
+                        retake = false
+                        _state.update {
+                            it.copy(
+                                screen = Screen.Game,
+                                scans = queue.size,
+                                problem = if (replace) null else it.problem,
+                            )
+                        }
                     }
                     readQueue()
                 }
@@ -300,8 +307,10 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                 )
             }
         } else {
-            _state.update { it.copy(problem = problem, counted = null) }
-            if (!_state.value.autoCount && _state.value.screen == Screen.Game) openProblem()
+            // The last counted move can still be taken back: a wrong one often shows up only now
+            _state.update { it.copy(problem = problem) }
+            val open = !_state.value.autoCount && problem != ScanProblem.Unreadable
+            if (open && _state.value.screen == Screen.Game) openProblem()
         }
     }
 

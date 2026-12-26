@@ -15,8 +15,8 @@ the app compares it with the previous position, finds the new tiles, and counts 
 - Updates itself from this repository's releases
 
 It knows the standard 15x15 board with the current Polish letter values, which can be changed in
-Settings. It warns about
-words missing from the dictionary but doesn't reject them, and it doesn't subtract the tiles left on the racks at the end of the game.
+Settings. It warns about words missing from the dictionary but doesn't reject them, and it doesn't
+subtract the tiles left on the racks at the end of the game.
 
 Requires Android 10 or newer.
 
